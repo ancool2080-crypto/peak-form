@@ -63,7 +63,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 canvas{max-width:100%}
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .tbl-scroll>table{min-width:100%}
-@media(max-width:600px){.tbl-scroll th,.tbl-scroll td{white-space:nowrap}.tbl-scroll td.muted,.tbl-scroll td.wrap{white-space:normal;min-width:10em}.split-sm{grid-template-columns:1fr!important}}
+@media(max-width:600px){.tbl-scroll th,.tbl-scroll td{white-space:nowrap}.tbl-scroll .tbl-text th,.tbl-scroll .tbl-text td{white-space:normal}.tbl-scroll td.muted,.tbl-scroll td.wrap{white-space:normal;min-width:10em}.split-sm{grid-template-columns:1fr!important}}
 .metric{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:16px 14px;text-align:center;position:relative;overflow:hidden;transition:border-color 0.2s}
 .metric::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--border2)}
 .metric:hover{border-color:var(--border2)}
@@ -1243,7 +1243,7 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div id="supp-overall-badge"></div>
   </div>
   <div class="alert alert-info" style="margin-bottom:14px;font-size:13px">
-    <strong>前提：</strong>バルクアップガイド準拠。サプリは優先順位6番目（食事→水分→トレーニング→睡眠→回復の後）。食事で解決できる栄養素はサプリに頼らない。
+    <strong>前提：</strong>サプリは食事・睡眠・運動の「補助」。優先順位は6番目（食事→水分→トレーニング→睡眠→回復の後）。食事で解決できる栄養素はサプリに頼らない。量は「不足を防ぐ量」を基本にし、多いほど良いとは考えない。<br><span style="font-size:11px;color:var(--text3)">参考：SGIRサプリメント完全ガイド2（2026）と、その主張を一次文献で確かめた結果</span>
   </div>
   <!-- サプリタイミングバナー -->
   <div class="card card-accent" style="margin-bottom:14px">
@@ -1282,16 +1282,17 @@ input[type=range]:focus{border:none;box-shadow:none}
   <!-- 消防士版1日プロトコル（docx第4.2節） -->
   <div class="card card-blue" style="margin-bottom:14px">
     <div class="card-header-bar blue"></div>
-    <div class="h3" style="margin-bottom:10px">消防士版 1日サプリプロトコル（docx第4.2節）</div>
-    <table style="font-size:12px">
+    <div class="h3" style="margin-bottom:4px">消防士版 1日サプリプロトコル（例）</div>
+    <div class="muted" style="font-size:11px;margin-bottom:10px">全部を飲む必要はない。食事で足りないものだけを選ぶ。</div>
+    <table class="tbl-text" style="font-size:12px">
       <thead><tr><th>タイミング</th><th>サプリメント</th><th>目的</th></tr></thead>
       <tbody>
-        <tr><td>起床時</td><td>水 500ml + Mg 100mg</td><td>脱水リカバリー・神経系安定</td></tr>
-        <tr><td>朝食時</td><td>ビタミンD3（2,000〜4,000IU）+ K2 + オメガ3（1,000mg）</td><td>脂溶性栄養素の吸収最大化</td></tr>
-        <tr><td>トレ前</td><td>L-シトルリン（6〜8g）+ （必要に応じて）カフェイン</td><td>血流改善・集中力向上</td></tr>
-        <tr><td>トレ後</td><td>ホエイアイソレート（25〜40g）+ クレアチン（5g）</td><td>MPS最大化・認知機能補充</td></tr>
-        <tr><td>夕食時</td><td>オメガ3（1,000mg）+ マルチビタミン</td><td>抗炎症・微量栄養素網羅</td></tr>
-        <tr><td>就寝前</td><td>Mg（200mg）+ カゼインプロテイン（30g）</td><td>深い睡眠誘導・一晩中の筋肉保護</td></tr>
+        <tr><td>起床時</td><td>水 500ml（発汗が多い日は電解質）</td><td>脱水からの回復</td></tr>
+        <tr><td>朝食時</td><td>ビタミンD3 1,000〜2,000IU（任意）+ オメガ3（魚が少ない日、EPA+DHA 250〜1,000mg）</td><td>脂溶性の栄養素は食事と一緒に</td></tr>
+        <tr><td>トレ前</td><td>カフェイン（必要なときだけ。目安200mg、就寝8〜12時間前まで）</td><td>集中力・パフォーマンス</td></tr>
+        <tr><td>トレ後</td><td>ホエイ（不足分、20〜40g）+ クレアチン（3〜5g）</td><td>タンパク質量の確保・クレアチンの継続</td></tr>
+        <tr><td>夕食時</td><td>マルチビタミン（任意。B6と亜鉛の量を確認）</td><td>微量栄養素の不足を補う</td></tr>
+        <tr><td>就寝前</td><td>マグネシウム 100〜250mg（任意）+ カゼインプロテイン（必要なときだけ30g）</td><td>不足の補給・夜間のタンパク質</td></tr>
       </tbody>
     </table>
   </div>
@@ -1324,6 +1325,39 @@ input[type=range]:focus{border:none;box-shadow:none}
       <span class="badge badge-blue" style="font-size:10px">オプション</span>
     </div>
     <div id="supp-tier3"></div>
+  </div>
+
+  <!-- 上限と合算（複数のサプリを重ねたときに上限を超えやすい成分） -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-header-bar amber"></div>
+    <div class="h3" style="margin-bottom:4px">上限と合算のチェック</div>
+    <div class="muted" style="font-size:11px;margin-bottom:10px">上限を超えるのは、たいてい複数の製品を重ねたとき。マルチビタミン・プレワークアウト・エナジードリンクの分も足して確認する。</div>
+    <table class="tbl-text" style="font-size:12px">
+      <thead><tr><th>成分</th><th>目安・上限（1日）</th><th>重なりやすいもの</th></tr></thead>
+      <tbody>
+        <tr><td>カフェイン</td><td>1回200mg・1日400mg（当務中も600mgまで）</td><td>コーヒー・エナジードリンク・プレワークアウト</td></tr>
+        <tr><td>ビタミンD</td><td>合計4,000IU（100µg）まで</td><td>マルチビタミン・D単体</td></tr>
+        <tr><td>マグネシウム</td><td>サプリ分350mgまで（食事は含まない）</td><td>便秘薬（酸化Mg）・電解質・ZMA</td></tr>
+        <tr><td>ビタミンB6</td><td>サプリ分10〜12mgまで（欧州の上限12mg。日本は55〜60mg）</td><td>マルチビタミン・プレワークアウト・Bコンプレックス・ZMA</td></tr>
+        <tr><td>亜鉛</td><td>サプリ分15〜25mgまで（日本の上限40〜45mg）</td><td>マルチビタミン・ZMA</td></tr>
+        <tr><td>EPA+DHA</td><td>サプリで1,000mgまで（超える量は医師と相談）</td><td>魚油・クリルオイル</td></tr>
+        <tr><td>ビタミンC</td><td>1g/日以上の常用は避ける（上限2,000mg）</td><td>マルチビタミン・ビタミンC単体</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6">B6でしびれが出たら中止して受診し、飲んでいるサプリを医師に伝える。亜鉛は40mg以上を続けると銅欠乏のおそれ。出典：EFSA 2023（B6）／日本人の食事摂取基準2025／EFSA 2015（カフェイン） <span onclick="openEvidence('上限')" style="color:var(--accent2);cursor:pointer">詳細</span></div>
+  </div>
+
+  <!-- 摂取を慎重に検討すべき成分 -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-header-bar"></div>
+    <div class="h3" style="margin-bottom:10px">勧めない・慎重に検討すべき成分</div>
+    <div style="font-size:12px;line-height:1.8">
+      <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>メラトニン</strong>：日本では医薬品成分のため勧めない。個人輸入もしない。眠れない状態が続くなら睡眠外来か産業医へ（睡眠時無呼吸の確認を優先）。</div>
+      <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>アシュワガンダ</strong>：勧めない。肝障害（黄疸）の報告があり、デンマークは2023年にサプリへの使用を禁止した。</div>
+      <div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>クルクミン（ウコン）</strong>：まれに重い肝障害がある。高吸収型・ピペリン入り・高用量で起こりやすい。肝臓の病気や肝機能の数値が高い人は使わない。飲み始めて1〜4か月以内にだるさ・濃い尿・黄疸が出たら中止して受診。カレーなど食事の量は問題ない。</div>
+      <div style="padding:6px 0"><strong>高刺激のプレワークアウト</strong>：カフェイン300〜400mgに、フペルジンA（作用の強い成分）や高用量のB6が重なる製品がある。夜間出動や暑熱下の活動がありうる日は避ける。</div>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px">出典：厚生労働省（医薬品の成分本質WG 2023）／TGA 2023／Halegoua-DeMarzio 2023／DTU 2020 <span onclick="openEvidence('肝障害')" style="color:var(--accent2);cursor:pointer">詳細</span></div>
   </div>
 
   <!-- 今日の摂取チェック -->
@@ -1743,7 +1777,7 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div id="anc-duty" class="card-header-bar" style="background:#4a9eff"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div class="h3">当番日 栄養プロトコル</div>
-      <span style="font-size:10px;color:var(--text3)">Ruby (2023) / Volpe (2013) <span onclick="openEvidence('消防士')" style="color:var(--accent2);cursor:pointer"></span></span>
+      <span style="font-size:10px;color:var(--text3)">Ruby (2023) / Nielsen & Lukaski (2006) <span onclick="openEvidence('消防士')" style="color:var(--accent2);cursor:pointer"></span></span>
     </div>
     <div id="duty-day-protocol"><div class="muted">計算中...</div></div>
   </div>
@@ -3646,99 +3680,130 @@ function saveCustomPreset(){
 
 // ===== data-supps.js =====
 const SUPPS={
+  // 用量は「欠乏を防ぐ量」を既定値にし、公的上限の手前にとどめる。
+  // 根拠: SGIRサプリメント完全ガイド2（2026）と、その主張を一次文献で検証した結果（2026-12）
   tier1:[
     {id:'creatine',
      name:'クレアチンモノハイドレート',
-     dose:'5g/日（ローディング不要）',
-     timing:'トレ後 or いつでも（毎日継続が最重要）',
-     effect:'筋力↑ / 筋肥大↑ / 認知機能・短期記憶↑ / 無酸素パワー↑ / TBI神経保護',
-     evidence:'Lanhers 2017 / Rawson 2011 / Firefighter Nation 2024',
-     firefighter:'睡眠不足・低酸素下での認知機能維持が火災現場の判断力に直結。頭部外傷（TBI）への神経保護作用も確認済み（docx第3.1.1節）。緊急出動・重量物搬送の瞬発力に直結。腎機能正常者での長期摂取は安全。',
+     dose:'3〜5g/日（休養日も毎日。ローディングは任意）',
+     timing:'いつでも（毎日続けることが最も大事）',
+     effect:'筋力↑ / 筋肥大↑ / 高強度運動の反復↑ / 記憶課題で小さな改善の報告（研究段階）',
+     evidence:'Kreider 2017（ISSN）/ Xu 2024 Front Nutr / EFSA 2024',
+     caution:'腎疾患がある人は医師に相談。水分で体重が1〜2kg増えることがある。',
+     firefighter:'重量物搬送や救助など、瞬発的な高強度作業に直結する。睡眠不足のときの認知機能への効果は研究段階。頭部外傷（TBI）への効果は、ヒトでは確立していない（小児の小規模な非盲検研究のみ）。形態はモノハイドレートが基準で、HClなどが優れるという根拠はない。',
      foodAlt:'赤身肉1kgに約5g含有→毎日1kg摂取は非現実的。サプリが唯一の実用的手段。'},
     {id:'vitd3',
-     name:'ビタミンD3 + K2',
-     dose:'D3: 2,000〜4,000IU / K2: 100〜200µg',
-     timing:'脂質を含む食事と一緒（吸収率最大化）',
-     effect:'免疫機能↑ / 筋力↑ / 骨密度↑ / 炎症抑制 / 疲労骨折リスク↓',
-     evidence:'Endocrine Society 2024 / Nutrients 2025（最多引用論文）',
-     firefighter:'消防士のビタミンD欠乏リスク高（屋内・夜勤が多い職種で75〜80%が不足水準：Colorado消防士研究）。血中25(OH)D目標値40〜60ng/mL。日本DRI 340IUは推奨値の10分の1以下で完全に不十分。屋内活動・夜勤で日光不足→疲労骨折・筋力低下・免疫低下の主因。K2はカルシウムを骨に沈着させ血管石灰化を防ぐ（必須の同時摂取）。',
-     foodAlt:'サーモン100g≈400IU。食事だけで2,000〜4,000IUは事実上不可能→サプリ必須。'},
+     name:'ビタミンD3',
+     dose:'任意で1,000〜2,000IU（25〜50µg）/日。食事・マルチを含め合計4,000IU以内',
+     timing:'脂質を含む食事と一緒',
+     effect:'カルシウムの吸収と骨の維持 / 日照不足の時期の不足予防',
+     evidence:'Demay 2024 JCEM（Endocrine Society）/ 日本人の食事摂取基準2025 / Sowah 2017',
+     caution:'4,000IU（100µg）は日米欧で共通の耐容上限量。K2を足すかは任意で、ワルファリンを服用中の人は使わない。',
+     firefighter:'屋内・夜勤中心の生活では不足しうる（交代勤務者では血中20ng/mL未満が約8割という系統的レビューがある：Sowah 2017）。消防職員を対象にした大規模なデータはない。Endocrine Society 2024 は、健康な成人にルーチンの血液検査や目標値の設定を勧めていない。日本の目安量は9.0µg（360IU）で、日照があることを前提にした値。',
+     foodAlt:'サケ・サンマ・イワシなどの魚と、きのこ類。夏は短時間の屋外活動でも皮膚で作られる。'},
     {id:'omega3',
      name:'オメガ3（EPA + DHA）',
-     dose:'EPA+DHA合計 1,500〜2,000mg/日',
-     timing:'食事と一緒（酸化防止・吸収率向上）',
-     effect:'慢性炎症抑制 / 筋損傷（EIMD）回復↑ / 心血管保護 / 脳機能↑',
-     evidence:'ISSFAL 2019 / Smith 2011 / docx第3.1.3節',
-     firefighter:'火災ガス（アクロレイン等）暴露による酸化ストレスへの化学的バリア。日本人約半数のALDH2不活性型（rs671）は脂質過酸化物の解毒能力が低い→オメガ3+ビタミンEの積極摂取が特に重要（docx第3.1.3節）。',
-     foodAlt:'サバ100g≈1,800mg / イワシ100g≈2,000mg。週3〜4回の青魚でサプリ不要になる場合あり。'},
+     dose:'魚を週2回以上。サプリはEPA+DHAで250〜1,000mg/日',
+     timing:'食事と一緒',
+     effect:'心血管の健康維持 / 中性脂肪↓ / 魚の少ない食生活の補完',
+     evidence:'Gencer 2021 Circulation / EFSA 2012 / 日本人の食事摂取基準2025',
+     caution:'1g/日を超える量の試験で心房細動が増えた（主に中高年の高リスク者。1g超でHR約1.49）。1,000mg/日を超える量は医師と相談。動悸や脈の乱れがあれば中止して受診。抗凝固薬・抗血小板薬の服用中、手術前の人は医師に相談。「魚油1,000mg」は「EPA+DHA 1,000mg」ではないので成分表で確認する。',
+     firefighter:'消防士は心血管イベントのリスクが高い職種。量が多いほど良いわけではないので、心房細動のリスクを避けて1g/日以内にとどめる。',
+     foodAlt:'サバ・イワシ・サンマなどの青魚を週2〜3回食べていれば、サプリは不要なことが多い。'},
     {id:'electrolyte',
      name:'電解質（Na/K/Mg 複合）',
      dose:'Na 500〜1,000mg / K 200〜400mg / Mg 100mg（大量発汗時に追加）',
      timing:'活動前・活動中・活動後（発汗量に応じて）',
      effect:'脱水予防 / 熱中症リスク↓ / 筋痙攣予防 / 神経伝達維持 / 集中力保持',
      evidence:'ACSM水分補給GL 2007 / Baker 2019 / NFPA熱ストレス指針',
+     caution:'高血圧・腎疾患・心疾患がある人や、塩分を制限している人は医師に相談。短時間の運動なら水と食事で足りることが多い。',
      firefighter:'防火装備下の活動で1時間あたり1〜2Lの発汗も珍しくなく、水だけの補給は低ナトリウム血症（希釈性低Na）を招く。ナトリウム補充が熱中症・パフォーマンス低下・判断力低下の予防に直結（消防活動の最重要電解質）。夏季・長時間出動・訓練時は特に必須。',
      foodAlt:'経口補水液・味噌汁・梅干し・塩タブレットで代替可能。ただし大量発汗時は専用電解質が確実。'},
   ],
   tier2:[
     {id:'magnesium',
-     name:'マグネシウム（グリシン酸塩）',
-     dose:'200〜400mg/日',
-     timing:'就寝30〜60分前',
-     effect:'睡眠の質↑ / 筋痙攣↓ / 神経機能↑ / インスリン感受性↑',
-     evidence:'Nielsen 2010 / Abbasi 2012 / docx引用',
-     firefighter:'消防士のMg欠乏リスク高（発汗で需要10〜20%増：Volpe 2013）。24時間勤務・発汗でMg急速消耗。形態は酸化Mgよりグリシン酸塩を推奨（吸収率3〜4倍）。現場での筋痙攣は命取り→予防最優先。',
+     name:'マグネシウム',
+     dose:'元素量で100〜250mg/日から（サプリ分の上限350mg/日）',
+     timing:'食事と一緒、または夕食後〜就寝前',
+     effect:'不足の補給 / 筋肉と神経の正常な働き / 睡眠への効果は小さい',
+     evidence:'日本人の食事摂取基準2025 / Firoz 2001 / Schuster 2025 / Lopresti 2026',
+     caution:'主な副作用は下痢。初めて飲むときは非番日に少量で試す。便秘薬（酸化マグネシウム）を飲んでいる場合は合算する。腎機能が低下している人は医師に相談。',
+     firefighter:'激しい運動を続ける人は必要量が10〜20%増える可能性がある（運動選手の総説：Nielsen & Lukaski 2006）。酸化マグネシウムは吸収率が低く（約4%）、クエン酸塩やグリシン酸塩などの有機型の方が吸収されやすいとする小規模な研究がある（何倍かは確立していない）。',
      foodAlt:'カボチャの種28g≈Mg150mg / アーモンド28g≈Mg80mg。食事から200〜300mgまで補給可能。'},
+    {id:'whey',
+     name:'ホエイプロテイン',
+     dose:'食事で不足する分だけ。1回20〜40g（体重1kgあたり約0.25〜0.4g）',
+     timing:'食事や運動の後など、1日のタンパク質量を満たしやすいとき',
+     effect:'1日のタンパク質量の確保 / 筋タンパク質合成の刺激',
+     evidence:'Morton 2018 BJSM / Jäger 2017（ISSN）/ Nunes 2022',
+     caution:'乳アレルギーの人は避ける。腎機能が低下している人は医師に相談。',
+     firefighter:'1日の目安は体重1kgあたり約1.6g（1.4〜2.0g）。それを超えると上乗せの効果は小さい。当務中など食事が不規則な日に使いやすい。BCAAだけのサプリは勧めない。',
+     foodAlt:'鶏むね肉100g≈23g / 卵1個≈6g / 牛乳200ml≈7g。'},
     {id:'citrulline',
      name:'L-シトルリン',
-     dose:'6〜8g（トレ前60〜90分）',
-     timing:'トレーニング60〜90分前',
-     effect:'血流改善↑ / 筋持久力↑ / 疲労回復↑',
-     evidence:'Pérez-Guisado 2010 / Suzuki 2016',
-     firefighter:'長時間の消防活動・救助訓練での持久力向上に有効（docx第3.2節）。スイカが天然源だが有効量の補給は現実的でない。',
+     dose:'シトルリンマレート約8g（またはL-シトルリン単体）',
+     timing:'運動の約60分前',
+     effect:'1セットあたり数レップの上乗せ（効果は小さい）',
+     evidence:'Trexler 2019 / Vårvik 2021 IJSNEM',
+     caution:'血圧の薬を飲んでいる人は医師に相談。リンゴ酸との比率の表示が不正確な製品がある。',
+     firefighter:'優先度は低い。研究の結果は一致しておらず、量が多いほど効くわけでもない。',
      foodAlt:'スイカ2kgで約6g→食事での補給は現実的でない。'},
     {id:'probiotic',
-     name:'プロバイオティクス（マルチストレイン）',
-     dose:'100億〜1,000億CFU/日',
-     timing:'食事と一緒（or 製品に従う）',
-     effect:'腸内環境↑ / 免疫機能↑ / シフトワーカーのストレス反応軽減',
-     evidence:'Cryan 2019 / Griffith University 2021（夜勤者対象）',
-     firefighter:'シフト勤務者は腸内フローラが乱れやすい。Lactobacillus rhamnosus GG等のマルチストレインがシフトワーカーのストレス反応を軽減（docx第3.2節）。腸内環境ガイドのSTEP2「環境整備後に投入」原則に従う。',
+     name:'プロバイオティクス',
+     dose:'製品表示に従う（菌株名とCFUが明記された製品を選ぶ）',
+     timing:'製品表示に従う',
+     effect:'特定の菌株で、排便習慣や消化器症状をサポートする可能性',
+     evidence:'West 2021 Front Immunol（交代勤務者）/ Cryan 2019',
+     caution:'免疫機能が大きく低下している人は医師に相談。',
+     firefighter:'効果は菌株ごとに異なる。交代勤務者を対象にした試験（West 2021、DDS-1またはUABla-12を各100億CFU/日）では、夜勤期間の主な指標に群間差はなかった（予備的な結果）。まず発酵食品と食物繊維を優先する（腸内環境ガイドのSTEP2「環境を整えてから投入」）。',
      foodAlt:'納豆・ぬか漬け・ヨーグルト・キムチを毎日摂取すればサプリは補助的でOK。'},
-    {id:'curcumin',
-     name:'クルクミン（高吸収型 BCM-95）',
-     dose:'500〜1,000mg/日',
-     timing:'食後（脂質と一緒）',
-     effect:'炎症↓ / DOMS軽減 / 酸化ストレス↓ / 関節保護',
-     evidence:'Drobnic 2014 / Hewlings 2017',
-     firefighter:'職業性の慢性炎症（火災ガス暴露・重装備負荷）を日常的に抑制。標準ウコン粉末の6〜7倍の吸収率（BCM-95形態）（docx第1.3節）。',
-     foodAlt:'ターメリック小さじ1≈クルクミン60mg。有効量500mgの補給にはサプリが現実的。'},
   ],
   tier3:[
     {id:'vitaminc',
      name:'ビタミンC',
-     dose:'500〜1,000mg/日（分割摂取）',
-     timing:'食事と一緒（複数回）',
-     effect:'免疫機能↑ / 抗酸化 / 鉄吸収促進（非ヘム鉄を2〜3倍に）',
-     evidence:'Hemilä 2017 / Shaw 2017（コラーゲン合成）',
-     firefighter:'煙暴露後の免疫サポート。鉄欠乏が多い消防士では非ヘム鉄の吸収率向上が特に重要。コラーゲン合成目的でトレ前30分摂取も有効（docx第1.3節）。',
-     foodAlt:'赤パプリカ100g≈VC170mg / ブロッコリー100g≈VC120mg。食事から300〜500mgは補給可能。'},
+     dose:'食事とサプリの合計で100〜250mg/日（サプリは不足する日に100〜200mg）',
+     timing:'食事と一緒',
+     effect:'コラーゲン合成 / 鉄の吸収 / 抗酸化防御の維持',
+     evidence:'Levine 1996 PNAS / Paulsen 2014 J Physiol / Hemilä 2013 Cochrane',
+     caution:'トレーニング前後の高用量と、1g/日以上の常用は避ける（筋トレや持久系トレーニングの適応を鈍らせた研究がある）。腎結石の既往がある人は高用量を避ける。',
+     firefighter:'大規模災害派遣や寒冷地での訓練など、短期間に極度の身体負荷がかかる時期に限り、一時的な増量を検討できる（激しい身体負荷のある集団で風邪が約半減：Hemilä 2013）。普段の当務にそのまま当てはめる根拠は弱い。',
+     foodAlt:'赤パプリカ100g≈VC170mg / ブロッコリー100g≈VC120mg。食事から100mg以上は十分に補給できる。'},
     {id:'collagen',
      name:'コラーゲンペプチド + ビタミンC',
-     dose:'コラーゲン15g + VC 50mg（セット摂取）',
-     timing:'トレーニング前30〜60分',
-     effect:'腱・靱帯強化 / 関節保護 / 怪我予防',
-     evidence:'Shaw et al. 2017 JAP',
-     firefighter:'重装備着用・急激な動作が多い消防士の関節・腱保護に有効。骨スープ（コラーゲン・グリシン・プロリン）も同等効果あり（docx第1.3節）。',
+     dose:'コラーゲン10〜15g + ビタミンC約50mg',
+     timing:'練習の30〜60分前（厳守は不要）',
+     effect:'コラーゲン合成の材料を補う',
+     evidence:'Shaw et al. 2017 AJCN',
+     caution:'ヒトの腱が強くなる・けがを防ぐといった効果は、まだ確立していない。タンパク質の総量が足りていることが前提。',
+     firefighter:'血中のコラーゲン合成の指標は増えたが、腱そのものへの効果は小規模な研究にとどまる。重装備・急な動作の多い職種なので、試すなら低リスクな選択肢。',
      foodAlt:'骨スープ（ボーンブロス）を毎日1杯の習慣でコラーゲン・グリシンを自然補給。'},
     {id:'caffeine',
      name:'カフェイン',
-     dose:'3〜6mg/体重kg（上限400mg/日）',
-     timing:'トレーニング30〜60分前（就寝6時間前まで厳守）',
-     effect:'筋力↑ / 持久力↑ / 認知機能↑ / 脂肪燃焼促進',
-     evidence:'Grgic et al. 2018 BJSM',
-     firefighter:'夜勤・24h勤務明けのトレーニング時に有効。ただし半減期5〜7時間のため就寝6時間前以降は厳禁。慢性使用で耐性形成あり→週末はカフェインオフを推奨。',
-     foodAlt:'コーヒー1杯≈80〜100mg。体重70kgで必要量は2〜4杯相当→食事から補給可能。'},
+     dose:'トレーニング前は3mg/kg以下（目安200mg）。1回200mg・1日400mgまで',
+     timing:'コーヒー1杯（約100mg）は就寝8時間前まで。200mg以上は就寝12〜13時間前まで',
+     effect:'筋力↑ / 持久力↑ / 覚醒・注意力↑',
+     evidence:'Gardiner 2023 Sleep Med Rev / Gardiner 2025 Sleep / EFSA 2015 / Guest 2021（ISSN）',
+     caution:'半減期は平均約5時間（個人差1.5〜9.5時間）。眠れていると感じても睡眠は浅くなる（本人は気づきにくい）。プレワークアウトやエナジードリンクの分も合算する。',
+     firefighter:'当務中は0時以降は原則とらない（夜間出動のときだけ100mg以下）。当務中も1日600mgは超えない。当務明けは回復の睡眠を守るために避ける。ただし帰りの運転で眠いときは、短い仮眠かカフェインで安全を優先する。',
+     foodAlt:'コーヒー1杯≈80〜100mg、緑茶1杯≈30mg。'},
+    {id:'betaalanine',
+     name:'ベータアラニン',
+     dose:'4〜6g/日を1回1.6g以下に分けて、2〜4週以上毎日',
+     timing:'いつでも（運動の直前に飲む必要はない）',
+     effect:'1〜4分程度の高強度運動を続ける力を小さく改善',
+     evidence:'Trexler 2015（ISSN）/ Saunders 2017 BJSM',
+     caution:'皮膚のピリピリ感（無害）が出やすい。分けて飲むと軽くなる。1回飲んだだけの効果はない。',
+     firefighter:'装備を着けた短時間の高強度作業とは理屈の上で相性が良いが、効果は小さく部分的。',
+     foodAlt:'肉や魚に含まれるが、有効量はサプリでないと現実的でない。'},
+    {id:'sleepaid',
+     name:'睡眠サポート（グリシン／テアニン／カモミール）',
+     dose:'グリシン3g・L-テアニン200mg・カモミールティー1杯のいずれか',
+     timing:'就寝30〜60分前',
+     effect:'主観的な睡眠の質を小さく改善',
+     evidence:'Yamadera 2007 / Bannai 2012 / Bulman 2025 / Hieu 2019',
+     caution:'効果は小さく、本人の感じ方の改善が中心。不眠症の治療ではない。',
+     firefighter:'眠れない状態が続くときは、サプリより先に睡眠時無呼吸などの確認を（消防士の約37%が睡眠障害のスクリーニングで陽性：Barger 2015）。',
+     foodAlt:'カモミールティーはカフェインを含まない。紅茶や緑茶とのブレンドはカフェインの有無を確認する。'},
   ]
 }
 
@@ -3800,12 +3865,12 @@ function renderQuickActions(){
 // ② サプリ摂取タイミング（現在時刻連動）
 // ============================================================
 const SUPP_TIMINGS=[
-  {hour:[5,6,7],label:'起床時',items:['マグネシウム 100mg + 水 500ml'],color:'var(--accent3)'},
-  {hour:[6,7,8,9],label:'朝食時',items:['ビタミンD3（2,000〜4,000IU）','K2（100〜200µg）','オメガ3（1,000mg）'],color:'var(--accent3)'},
-  {hour:[10,11,12],label:'トレ前（60〜90分前）',items:['L-シトルリン（6〜8g）','カフェイン（任意）'],color:'var(--accent)'},
-  {hour:[13,14,15,16],label:'トレ後',items:['ホエイアイソレート（25〜40g）','クレアチン（5g）'],color:'var(--accent)'},
-  {hour:[17,18,19],label:'夕食時',items:['オメガ3（1,000mg）','マルチビタミン'],color:'var(--accent2)'},
-  {hour:[20,21,22,23],label:'就寝前',items:['マグネシウム（200mg）','カゼインプロテイン（30g）'],color:'#a78bfa'},
+  {hour:[5,6,7],label:'起床時',items:['水 500ml（発汗が多い日は電解質）'],color:'var(--accent3)'},
+  {hour:[6,7,8,9],label:'朝食時',items:['ビタミンD3（1,000〜2,000IU・任意）','オメガ3（EPA+DHA 1,000mgまで）'],color:'var(--accent3)'},
+  {hour:[10,11,12],label:'トレ前（約60分前）',items:['カフェイン（任意・200mgまで）','L-シトルリン（任意）'],color:'var(--accent)'},
+  {hour:[13,14,15,16],label:'トレ後',items:['ホエイ（不足分）','クレアチン（3〜5g）'],color:'var(--accent)'},
+  {hour:[17,18,19],label:'夕食時',items:['マルチビタミン（任意）'],color:'var(--accent2)'},
+  {hour:[20,21,22,23],label:'就寝前',items:['マグネシウム（100〜250mg・任意）','カゼインプロテイン（必要時）'],color:'#a78bfa'},
 ];
 
 
@@ -3843,56 +3908,53 @@ function renderSuppAgeRecommend() {
   }
 
   // 年代別のサプリ調整内容
+  // 年齢で量を増やす根拠は確認できなかった（オメガ3 2,000mg・D3 4,000IU は上限付近）。
+  // 年代で変えるのは「1食のタンパク質量」と「医師と相談すべき場面」にとどめる。
   const recommendations = {
     twenties: {
-      priority: 'クレアチン・ビタミンD3・電解質を基礎に。',
+      priority: 'クレアチンと、食事で足りない分だけのタンパク質を基礎に。',
       adjust: [
-        ['クレアチン', '5g/日 標準量で十分'],
-        ['ビタミンD3', '2,000IU（屋内勤務が多ければ増量）'],
-        ['マグネシウム', '発汗量に応じて。睡眠の質改善に有効'],
+        ['クレアチン', '3〜5g/日'],
+        ['ビタミンD3', '日照が少ない時期に任意で1,000〜2,000IU'],
+        ['マグネシウム', '不足しているときに100〜250mg'],
       ],
-      note: '適応能力ピーク期。サプリよりも食事・睡眠・トレーニングの土台作りを優先。'
+      note: 'サプリよりも食事・睡眠・トレーニングの土台作りを優先。'
     },
     thirties: {
-      priority: 'クレアチン・ビタミンD3・オメガ3を軸に、回復サポートを追加。',
+      priority: 'クレアチン・タンパク質を軸に、睡眠と回復の習慣を整える。',
       adjust: [
-        ['クレアチン', '5g/日 継続'],
-        ['オメガ3', '1,500mg（炎症・回復サポートの重要度上昇）'],
-        ['マグネシウム', '100〜200mg（睡眠・回復に）'],
+        ['クレアチン', '3〜5g/日 継続'],
+        ['オメガ3', '魚が少なければEPA+DHA 250〜1,000mg'],
+        ['マグネシウム', '不足しているときに100〜250mg'],
       ],
-      note: '軽微な回復低下期。オメガ3の抗炎症作用で回復を底上げ。'
+      note: '回復の遅れを感じたら、サプリを増やす前に睡眠時間と当務明けの過ごし方を見直す。'
     },
     forties: {
-      priority: '同化抵抗性対策が最重要。タンパク質サポート＋抗炎症を強化。',
+      priority: '1食あたりのタンパク質を増やす（同化抵抗性への対策）。',
       adjust: [
-        ['ホエイ/EAA', '毎食30g確保のため補助的に活用（同化抵抗性対策）'],
-        ['ビタミンD3+K2', '3,000〜4,000IU（骨密度維持・K2併用必須）'],
-        ['オメガ3', '2,000mg（慢性炎症・CVD予防に増量）'],
-        ['マグネシウム', '200mg（睡眠・筋機能・心血管保護）'],
+        ['タンパク質', '1食あたり体重1kgあたり約0.35g（1日の総量は1.6g/kgのまま）'],
+        ['オメガ3', '魚が少なければEPA+DHA 250〜1,000mg（増量しない）'],
+        ['ビタミンD3', '任意で1,000〜2,000IU（合計4,000IU以内）'],
       ],
-      note: '同化抵抗性が明確化（Volpi 2010）。CVDリスク管理としてオメガ3を積極摂取。'
+      note: '年齢で総量を増やす根拠はない。健診の数値（血圧・脂質・肝機能・腎機能）を確認し、薬を飲み始めたらサプリとの組み合わせを医師に伝える。'
     },
     fifties: {
-      priority: 'CVD予防・筋量維持・関節保護を総合的に。',
+      priority: '1食あたりのタンパク質を確保し、筋量と動作の質を保つ。',
       adjust: [
-        ['ホエイ/EAA', '毎食40g目標。ロイシン強化型が有効'],
-        ['ビタミンD3+K2', '4,000IU（疲労骨折・筋力低下予防）'],
-        ['オメガ3', '2,000mg（心血管保護の最重要期）'],
-        ['クルクミン', '関節・慢性炎症対策として追加推奨'],
-        ['コラーゲン+VC', '腱・靱帯保護（動作品質低下期）'],
+        ['タンパク質', '1食あたり体重1kgあたり0.4g以上を3〜4回'],
+        ['クレアチン', '3〜5g/日（筋力維持に有効）'],
+        ['オメガ3', 'EPA+DHA 1,000mgまで（心房細動のリスクがあるため増量しない）'],
       ],
-      note: '動作品質急低下期（Redshaw 2023）。関節保護サプリの優先度上昇。'
+      note: '抗凝固薬・降圧薬などを飲んでいる場合は、オメガ3・ビタミンK・シトルリンなどを医師に確認。'
     },
     senior: {
-      priority: '筋量・骨密度・心肺機能の積極的維持。医師連携推奨。',
+      priority: '筋量と骨を守る。サプリは医師・薬剤師と相談のうえで。',
       adjust: [
-        ['ホエイ/EAA', '毎食40g以上。吸収効率重視でEAA併用'],
-        ['ビタミンD3+K2', '4,000IU（骨折予防の最重要栄養素）'],
-        ['オメガ3', '2,000mg（認知・心血管の総合保護）'],
-        ['クルクミン', '慢性炎症・関節対策を継続'],
-        ['マグネシウム', '200mg（心機能・睡眠・筋機能）'],
+        ['タンパク質', '1食あたり体重1kgあたり0.4g以上を3〜4回'],
+        ['ビタミンD3', '任意で1,000〜2,000IU（合計4,000IU以内）'],
+        ['クレアチン', '3〜5g/日（腎機能を確認のうえで）'],
       ],
-      note: '各サプリは医師・薬剤師と相談の上で。薬剤との相互作用に注意。'
+      note: '各サプリは医師・薬剤師と相談のうえで。薬との相互作用に注意。'
     }
   };
 
@@ -4105,6 +4167,7 @@ function renderSupplementPage(){
             <div style="font-size:13px;font-weight:600;margin-bottom:3px">${s.name}</div>
             <div style="font-size:11px;color:var(--accent2);margin-bottom:4px">${s.dose} / ${s.timing}</div>
             <div style="font-size:12px;color:var(--text2)">${s.effect}</div>
+            ${s.caution?`<div style="font-size:11px;color:#fbbf24;margin-top:4px;line-height:1.6">注意：${s.caution}</div>`:''}
             <details class="expl">
               <summary>消防士特記・食事での代替・根拠</summary>
               <div class="expl-body">
@@ -4127,9 +4190,11 @@ function renderSupplementPage(){
     dailyEl.innerHTML=allSupps.map(s=>{
       const checked=todayChecks.includes(s.id);
       return`<label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer">
-        <input type="checkbox" id="supp-chk-${s.id}" ${checked?'checked':''} style="width:18px;height:18px">
-        <span style="font-size:13px">${s.name}</span>
-        <span style="font-size:11px;color:var(--text3)">${s.dose}</span>
+        <input type="checkbox" id="supp-chk-${s.id}" ${checked?'checked':''} style="width:18px;height:18px;flex-shrink:0">
+        <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+          <span style="font-size:13px">${s.name}</span>
+          <span style="font-size:11px;color:var(--text3);line-height:1.5">${s.dose}</span>
+        </span>
       </label>`;
     }).join('');
   }
@@ -4825,26 +4890,20 @@ function getAgeAdjustedTargets() {
     : 'twenties';
 
   // ── タンパク質目標（g/day）──
-  // 基準: Morton et al. (2018) 1.6〜2.2g/kg
-  // 年齢補正: ESPEN (2014) / Frontiers (2024)
-  // 40歳〜: 同化抵抗性で+0.2g/kg、50歳〜: +0.4g/kg
-  const proteinPerKg = {
-    twenties: 1.8,
-    thirties:  1.9,  // 軽微な同化抵抗性開始
-    forties:   2.1,  // 同化抵抗性明確（+0.3g/kg）
-    fifties:   2.4,  // 急激な同化抵抗性（+0.5g/kg）
-    senior:    2.6,  // 高齢期（+0.7g/kg）
-  }[ageGroup];
+  // Morton et al. (2018): 約1.6g/kg/日で効果が頭打ち（95%CI 1.03〜2.20）
+  // 年齢で1日の総量を増やす根拠は確認できなかった（2026-12の検証）。
+  // 同化抵抗性への対策は「1食あたりの量」で行う（Nunes 2022 / ESPEN）。
+  const proteinPerKg = 1.6;
   const proteinTarget = Math.round(weight * proteinPerKg);
-  const proteinBonus = Math.round(weight * (proteinPerKg - 1.8));
+  const proteinBonus = 0;
 
   // ── 1食あたり推奨タンパク質（同化抵抗性に基づく）──
-  // ESPEN (2014): 高齢者は1食0.4g/kg必要（若者は0.2g/kgで十分）
+  // 若年は1食0.3g/kg、40代は0.35g/kg、50歳以上は0.4g/kgを3〜4回
   const proteinPerMeal = age >= 50
-    ? Math.round(weight * 0.40)  // 40g相当（72kgなら28.8g）
+    ? Math.round(weight * 0.40)
     : age >= 40
-      ? Math.round(weight * 0.32)
-      : Math.round(weight * 0.25);
+      ? Math.round(weight * 0.35)
+      : Math.round(weight * 0.30);
 
   // ── 推奨睡眠時間（h）──
   // 基準: NSCA消防士推奨 7.5h
@@ -5739,7 +5798,7 @@ function renderDutyDayProtocol() {
     <div style="font-size:11px;line-height:1.7;padding:8px;background:rgba(74,158,255,0.06);border-radius:var(--rs)">
       <strong>電解質補充目標:</strong>
       Na ${p.electrolytes.sodium}mg / K ${p.electrolytes.potassium}mg / Mg ${p.electrolytes.magnesium}mg
-      <div style="font-size:9px;color:var(--text3);margin-top:4px">Ruby et al. (2023) 消防士1日消費量 / Volpe (2013) 発汗Mg損失</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:4px">Ruby et al. (2023) 消防士1日消費量 / Nielsen & Lukaski (2006) 運動とMg需要</div>
     </div>
   `;
 }
@@ -10675,13 +10734,11 @@ function renderSuppMissedBanner() {
 }
 
 // ============================================================
-// ② 出動・火災暴露に連動した抗酸化サプリ推奨
+// ② 出動・火災暴露に連動した回復ケア
 // ============================================================
-// 火災ガス（アクロレイン等）暴露による酸化ストレスに対し、暴露量に応じて
-// 抗酸化系サプリの推奨量を段階的に引き上げる。
-// 根拠: ISSFAL 2019 / Smith 2011（オメガ3と炎症）/ ALDH2多型（社内資料第3.1.3節）
-// ※ 暴露量に対する具体的な増量幅は運用上の目安であり、用量反応を示した
-//    一次研究に基づくものではない（下の caveat 表示で明示している）。
+// 直近の煙暴露の量から段階を判定し、除染・水分・睡眠を優先するよう促す。
+// 以前は段階に応じて抗酸化サプリを増量していたが、根拠がなく成分ごとのリスク
+// （オメガ3の心房細動、ビタミンC/Eの適応鈍化、クルクミンの肝障害）があるため廃止した。
 function calcAntioxidantNeed() {
   const recs = DB.arr('fire_exposures');
   const base = new Date(); base.setHours(0, 0, 0, 0);
@@ -10701,37 +10758,27 @@ function calcAntioxidantNeed() {
   else if (smoke7 >= 2 || min7 >= 120)          level = 'high';
   else if (smoke30 >= 3)                        level = 'elevated';
 
+  // 煙暴露が多いときにサプリを増量する運用は、根拠がないため廃止した（2026-12）。
+  // オメガ3は1g/日超で心房細動、ビタミンC・Eの高用量はトレーニング適応の鈍化、
+  // 高吸収型クルクミンは肝障害と、増量した成分それぞれに別のリスクがある。
+  const BASE = [
+    { n: '呼吸保護具・除染',   d: '暴露対策の基本（サプリでは防げない）', w: '最優先' },
+    { n: '水分＋電解質',       d: '発汗量に応じて補給',                   w: '継続' },
+    { n: 'オメガ3・ビタミンC', d: '日常の量のまま（増量しない）',         w: '通常量' },
+  ];
   const PLAN = {
     base: { label: '通常', color: 'var(--accent4)',
-      msg: '直近に目立った煙暴露はありません。通常のTier1プロトコルを継続してください。',
-      items: [
-        { n: 'オメガ3（EPA+DHA）', d: '1,500〜2,000mg/日', w: '通常量' },
-        { n: 'ビタミンC',          d: '食事から（果物・野菜）', w: '通常量' },
-      ] },
-    elevated: { label: '継続強化', color: '#fbbf24',
-      msg: '30日間で煙暴露が複数回あります。慢性的な酸化ストレス負荷を想定し、抗酸化系を底上げしてください。',
-      items: [
-        { n: 'オメガ3（EPA+DHA）', d: '2,000mg/日', w: '増量' },
-        { n: 'ビタミンC',          d: '500mg/日',   w: '追加' },
-        { n: 'ビタミンE',          d: '200IU/日',   w: '追加' },
-      ] },
-    high: { label: '強化', color: '#f97316',
-      msg: '直近7日の暴露量が多い状態です。回復が追いつかない可能性があるため、抗酸化と抗炎症を強化してください。',
-      items: [
-        { n: 'オメガ3（EPA+DHA）', d: '2,000〜3,000mg/日', w: '増量' },
-        { n: 'ビタミンC',          d: '1,000mg/日',        w: '増量' },
-        { n: 'ビタミンE',          d: '200〜400IU/日',     w: '追加' },
-        { n: 'クルクミン（BCM-95）', d: '500mg/日',        w: '追加' },
-      ] },
-    acute: { label: '急性対応', color: 'var(--accent)',
-      msg: '72時間以内に煙暴露があります。暴露直後は脂質過酸化が進むため、48時間は抗酸化を優先してください。',
-      items: [
-        { n: 'ビタミンC',          d: '1,000mg（暴露後すぐ・以降24〜48h継続）', w: '最優先' },
-        { n: 'オメガ3（EPA+DHA）', d: '2,000〜3,000mg/日',                      w: '増量' },
-        { n: 'ビタミンE',          d: '400IU/日（48時間）',                     w: '追加' },
-        { n: 'クルクミン（BCM-95）', d: '500mg/日',                             w: '追加' },
-        { n: '水分＋電解質',        d: '通常より+500ml',                        w: '併用' },
-      ] },
+      msg: '直近に目立った煙暴露はありません。日常の量を続けてください。',
+      items: BASE },
+    elevated: { label: '注意', color: '#fbbf24',
+      msg: '30日間で煙暴露が複数回あります。装備の点検と除染（シャワー・装備の洗浄）を徹底してください。サプリの増量で暴露の害を防げるという根拠はありません。',
+      items: BASE },
+    high: { label: '回復優先', color: '#f97316',
+      msg: '直近7日の暴露量が多い状態です。サプリを増やすより、睡眠と水分・食事で回復を優先してください。体調の変化があれば受診を。',
+      items: BASE },
+    acute: { label: '暴露直後', color: 'var(--accent)',
+      msg: '72時間以内に煙暴露があります。まず除染と水分補給を。咳・息苦しさ・頭痛などが続く場合は受診してください。',
+      items: [...BASE, { n: '睡眠', d: '当務明けは回復の睡眠を優先', w: '優先' }] },
   };
 
   return { level, ...PLAN[level], smoke3, smoke7, smoke30, min7, count7: l7.length, count30: l30.length };
@@ -10741,7 +10788,7 @@ function renderAntioxidantPanel() {
   const a = calcAntioxidantNeed();
   const html = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-      <span style="font-size:13px;font-weight:700">出動連動 抗酸化プロトコル</span>
+      <span style="font-size:13px;font-weight:700">出動後の回復ケア</span>
       <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;background:${a.color};color:#0a0a0f">${a.label}</span>
       <span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--font-mono)">7日 ${a.count7}件 / 煙 ${a.smoke7}回・30日 煙 ${a.smoke30}回</span>
     </div>
@@ -10755,9 +10802,8 @@ function renderAntioxidantPanel() {
         </div>`).join('')}
     </div>
     <div style="font-size:10px;color:var(--text3);margin-top:10px;line-height:1.6">
-      ISSFAL (2019) / Smith (2011) — オメガ3と慢性炎症 ／ ALDH2多型（社内資料）
-      <span onclick="openEvidence('オメガ3')" style="color:var(--accent2);cursor:pointer">詳細</span><br>
-      暴露量に応じた増量幅は運用上の目安です。用量反応を示した一次研究に基づくものではありません。
+      以前は暴露量に応じて抗酸化サプリを増やしていましたが、根拠がなく、それぞれの成分に別のリスクがあるため廃止しました。
+      <span onclick="openEvidence('出動')" style="color:var(--accent2);cursor:pointer">詳細</span>
     </div>`;
 
   const p1 = document.getElementById('supp-antiox-panel');
@@ -10903,49 +10949,93 @@ const EVIDENCE_DB = [
   { d:'firefighter', topic:'熱ストレスと水分補給', ref:'ACSM水分補給ガイドライン / NFPA熱ストレス指針', src:'—',
     finding:'防火装備下では発汗量が1時間あたり1〜2Lに達し、低ナトリウム血症のリスクがある。', usedIn:['サプリメント（電解質）','当番日栄養プロトコル'] },
 
-  // ── サプリメント ──
-  { d:'supplement', topic:'ビタミンD欠乏（消防士）', ref:'Colorado州消防士研究 / Endocrine Society (2024)', src:'—',
-    finding:'Colorado州の消防士研究で75%が不足水準。シフトワーカー全般では約80%が不足。', usedIn:['サプリメント（Tier1）'],
-    caveat:'日本のDRI 340IUは現場推奨値の10分の1以下。' },
-  { d:'supplement', topic:'マグネシウム需要（運動・発汗）', ref:'Volpe (2013)', src:'—',
-    finding:'激しい運動・発汗によりマグネシウム需要が10〜20%増加する。', usedIn:['サプリメント'],
-    caveat:'一部で流布する「94.0%不足」という数値の一次研究は未特定。' },
+  // ── サプリメント ──（SGIRサプリメント完全ガイド2の主張を一次文献で検証：2026-12）
+  { d:'supplement', topic:'オメガ3の用量と心房細動', ref:'Gencer et al. (2021)', src:'Circulation（7件のRCTのメタ解析）',
+    finding:'EPA+DHAのサプリで心房細動のリスクが上がり、1g/日を超える群でHR 1.49、1g/日以下でHR 1.12。1g/日増えるごとにHR 1.11。', usedIn:['サプリメント（Tier1・上限と合算）','年代別サプリ最適化'],
+    caveat:'対象は主に心血管リスクの高い中高年。健康な若年者での用量別データはない。EFSA(2012)は長期5g/日まで安全と評価しているが、AFの用量反応はその後の知見。' },
+  { d:'supplement', topic:'EPA+DHAの一般的な目安', ref:'EFSA (2012) / 日本人の食事摂取基準 (2025)', src:'—',
+    finding:'一般の成人の目安はEPA+DHA 250〜500mg/日（EFSA）。日本のn-3系脂肪酸の目安量は成人男性で2.2〜2.3g/日（α-リノレン酸を含む）。', usedIn:['サプリメント（Tier1）'] },
+  { d:'supplement', topic:'ビタミンDの目標値と検査', ref:'Demay et al. (2024) Endocrine Society', src:'J Clin Endocrinol Metab',
+    finding:'健康な19〜74歳の成人には、食事摂取基準を超える補給、ルーチンの25(OH)D検査、特定の目標値の設定のいずれも勧めていない。', usedIn:['サプリメント（Tier1）'],
+    caveat:'以前のアプリの「目標40〜60ng/mL（Endocrine Society 2024）」は誤りだったため削除。2011年版は30ng/mL以上を示していた。' },
+  { d:'supplement', topic:'ビタミンDの基準値（日本）', ref:'日本人の食事摂取基準 (2025)', src:'厚生労働省',
+    finding:'成人男性の目安量は9.0µg（360IU）、耐容上限量は100µg（4,000IU）。血清25(OH)D 20ng/mLを参照値として算定。', usedIn:['サプリメント（Tier1・上限と合算）'],
+    caveat:'目安量は日照を前提にした値。屋内・夜勤中心の生活では不足しうる。' },
+  { d:'supplement', topic:'交代勤務者のビタミンD不足', ref:'Sowah et al. (2017)', src:'BMC Public Health（系統的レビュー）',
+    finding:'交代勤務者では血清25(OH)Dが20ng/mL未満の人が約8割と報告された。', usedIn:['サプリメント（Tier1）'],
+    caveat:'消防職員を対象にした大規模データはない。以前の「消防士の75〜80%が欠乏（コロラド研究）」は、業界誌の20人の調査で根拠が弱いため削除。' },
+  { d:'supplement', topic:'ビタミンK2とD3の併用', ref:'Knapen et al. (2015)', src:'Thromb Haemost',
+    finding:'MK-7で閉経後女性の動脈の硬さが改善した報告がある。健康な男性での併用の根拠は確立していない。', usedIn:['サプリメント（Tier1）'],
+    caveat:'D3との必須セットではない。ワルファリン服用中は使わない。' },
+  { d:'supplement', topic:'マグネシウムの上限と吸収', ref:'日本人の食事摂取基準 (2025) / Firoz & Graber (2001)', src:'—',
+    finding:'通常の食品以外からの耐容上限量は成人で350mg/日（下痢が根拠）。酸化マグネシウムの吸収率は約4%と低い。', usedIn:['サプリメント（Tier2・上限と合算）'],
+    caveat:'以前の「グリシン酸塩は酸化物の3〜4倍吸収」は一次文献で確認できず削除。' },
+  { d:'supplement', topic:'マグネシウムと睡眠', ref:'Schuster et al. (2025) / Lopresti et al. (2026)', src:'Nat Sci Sleep / 系統的レビュー',
+    finding:'ビスグリシン酸Mg 250mgを4週間で不眠スコアが小さく改善（効果量0.20）。12試験の系統的レビューは確実性が低〜非常に低いと結論。', usedIn:['サプリメント（Tier2）'],
+    caveat:'不眠の治療としては支持されていない。' },
+  { d:'supplement', topic:'運動とマグネシウム需要', ref:'Nielsen & Lukaski (2006)', src:'Magnes Res（総説）',
+    finding:'激しい運動を行う人は、マグネシウムの必要量が10〜20%増える可能性がある。', usedIn:['サプリメント（Tier2）','当番日栄養プロトコル'],
+    caveat:'消防士のデータではない。以前の出典「Volpe (2013)」は確認できなかったため差し替え。' },
+  { d:'supplement', topic:'ビタミンCの吸収と高用量', ref:'Levine et al. (1996) / Paulsen et al. (2014)', src:'PNAS / J Physiol',
+    finding:'200mgまでは完全に吸収され、1g/日で血中濃度は飽和する。約1g/日（ビタミンEとの併用が多い）でトレーニングによる適応が鈍った研究がある。', usedIn:['サプリメント（Tier3・上限と合算）'],
+    caveat:'筋トレへの影響は研究で割れている。日本の推奨量は100mgで耐容上限量は設定されていない。' },
+  { d:'supplement', topic:'ビタミンCと風邪（激しい身体負荷）', ref:'Hemilä & Chalker (2013)', src:'Cochrane',
+    finding:'一般の人では予防効果はほぼない（RR 0.97）。マラソン走者や寒冷地の兵士など激しい身体負荷のある集団では、罹患が約半分になった（RR 0.48）。', usedIn:['サプリメント（Tier3）'] },
+  { d:'supplement', topic:'ビタミンB6の上限', ref:'EFSA (2023)', src:'EFSA Journal 2023;21:8006',
+    finding:'成人の耐容上限量を12mg/日に引き下げた（以前は25mg）。末梢神経障害の報告が根拠。', usedIn:['サプリメント（上限と合算）'],
+    caveat:'日本の耐容上限量は55〜60mg（ピリドキシン）。マルチビタミンやプレワークアウトには20〜75mg入っているものがある。' },
+  { d:'supplement', topic:'亜鉛とテストステロン', ref:'Koehler et al. (2009)', src:'Eur J Clin Nutr',
+    finding:'亜鉛が足りている男性がZMAを飲んでも、テストステロンは変わらなかった。上がるのは欠乏しているときだけ。', usedIn:['サプリメント（上限と合算）'],
+    caveat:'日本の耐容上限量は成人男性で40〜45mg。高用量の継続は銅欠乏のおそれ。' },
+  { d:'supplement', topic:'カフェインと睡眠のタイミング', ref:'Gardiner et al. (2023) / Gardiner et al. (2025)', src:'Sleep Med Rev / Sleep',
+    finding:'コーヒー（約107mg）は就寝8.8時間以上前、プレワークアウト（約217mg）は13.2時間以上前に済ませると、総睡眠時間の減少を避けられる。400mgは就寝12時間前でも睡眠を乱した。', usedIn:['サプリメント（Tier3・上限と合算）'],
+    caveat:'以前の「就寝6時間前まで」では、200mg以上のときに睡眠を守れない。' },
+  { d:'supplement', topic:'カフェインの安全量', ref:'EFSA (2015) / Guest et al. (2021) ISSN', src:'EFSA Journal / JISSN',
+    finding:'健康な成人で1回200mg、1日400mgまでは安全上の懸念がない（EFSA）。運動での有効量は3〜6mg/kgで、9mg/kgでは副作用が増える（ISSN）。', usedIn:['サプリメント（Tier3・上限と合算）'],
+    caveat:'「週末オフで耐性を避ける」は検証された方法ではないため削除。' },
+  { d:'supplement', topic:'交代勤務とカフェイン', ref:'Ker et al. (2010)', src:'Cochrane',
+    finding:'交代勤務者でカフェインは注意力を改善し、エラーを減らした（13試験）。けがを結果とした試験はなかった。', usedIn:['サプリメント（Tier3）'],
+    caveat:'試験のバイアスリスクは高い。' },
+  { d:'supplement', topic:'クレアチンの用量と安全性', ref:'Kreider et al. (2017) ISSN', src:'JISSN',
+    finding:'3〜5g/日の継続で筋内の貯蔵量が高まる。健康な人での長期摂取は安全。形態はモノハイドレートが基準。', usedIn:['サプリメント（Tier1）'] },
+  { d:'supplement', topic:'クレアチンと認知機能', ref:'Xu et al. (2024) / EFSA (2024)', src:'Front Nutr（16件のRCT・492名）',
+    finding:'記憶・注意・処理速度の一部で改善がみられたが、全体的な認知機能や実行機能は改善しなかった。', usedIn:['サプリメント（Tier1）'],
+    caveat:'研究段階。頭部外傷（TBI）への効果はヒトでは確立していない（小児の小規模研究のみ）ため「確認済み」の記載を削除。' },
+  { d:'supplement', topic:'シトルリンの効果', ref:'Trexler et al. (2019) / Vårvik et al. (2021)', src:'Sports Med / IJSNEM',
+    finding:'シトルリンマレートで1セットあたり数レップの上乗せ（効果は小さい）。研究の結果は一致していない。', usedIn:['サプリメント（Tier2）'],
+    caveat:'「60〜90分前」の根拠は確認できず、約60分前とした。' },
+  { d:'supplement', topic:'ベータアラニン', ref:'Trexler et al. (2015) ISSN / Saunders et al. (2017)', src:'JISSN / BJSM',
+    finding:'4〜6g/日を2〜4週以上続けると、1〜4分程度の高強度運動の持続を小さく改善する。', usedIn:['サプリメント（Tier3）'] },
+  { d:'supplement', topic:'タンパク質の1日量', ref:'Morton et al. (2018) / Jäger et al. (2017) ISSN', src:'BJSM / JISSN',
+    finding:'筋トレ中の成人では約1.6g/kg/日で効果が頭打ちになる（95%CI 1.03〜2.20）。ISSNは1.4〜2.0g/kg、1回20〜40gを示す。', usedIn:['サプリメント（Tier2）','年代別サプリ最適化','栄養管理'],
+    caveat:'年齢で1日の総量を増やす根拠は確認できなかった。高齢者は1食あたりの量（0.4g/kg）を重視する。' },
+  { d:'supplement', topic:'コラーゲンと腱', ref:'Shaw et al. (2017)', src:'AJCN',
+    finding:'ゼラチン15gとビタミンCを運動前に摂ると、血中のコラーゲン合成の指標が上がった（小規模研究）。', usedIn:['サプリメント（Tier3）'],
+    caveat:'ヒトの腱が強くなる・けがを防ぐ効果は確立していない。' },
+  { d:'supplement', topic:'メラトニン（日本での扱い）', ref:'厚生労働省 医薬品の成分本質WG (2023) / Liira et al. (2014)', src:'— / Cochrane',
+    finding:'日本ではメラトニンは医薬品成分（専ら医薬品）。交代勤務者では夜勤明けの日中睡眠が約24分延びたが、エビデンスの質は低い。', usedIn:['サプリメント（勧めない成分）'],
+    caveat:'市販品の含有量は表示と大きく異なることがある（Cohen 2023）。' },
+  { d:'supplement', topic:'クルクミン・ウコンの肝障害', ref:'Halegoua-DeMarzio et al. (2023) / TGA (2023)', src:'Am J Med / 豪州保健当局',
+    finding:'ターメリック製品で薬物性肝障害の報告が増えている。高吸収型・ピペリン入り・高用量で起こりやすい。', usedIn:['サプリメント（勧めない成分）'],
+    caveat:'以前は高吸収型（BCM-95）を推奨していたため取り下げた。' },
+  { d:'supplement', topic:'アシュワガンダの安全性', ref:'DTU (2020) / 症例報告', src:'デンマーク工科大学',
+    finding:'肝障害（黄疸）の報告があり、デンマークは2023年にサプリへの使用を禁止した。長期の安全性は不明。', usedIn:['サプリメント（勧めない成分）'] },
+  { d:'supplement', topic:'出動後の抗酸化サプリ増量（廃止）', ref:'（検証の結果）', src:'—',
+    finding:'煙暴露の量に応じて抗酸化サプリを増やしても暴露の害を防げるという根拠は見つからなかった。増量していたオメガ3・ビタミンC/E・クルクミンには、それぞれ心房細動・適応の鈍化・肝障害のリスクがある。', usedIn:['出動後の回復ケア'],
+    caveat:'暴露対策の基本は呼吸保護具と除染。' },
+  { d:'supplement', topic:'電解質と発汗時の水分補給', ref:'ACSM水分補給GL (2007) / Baker (2019)', src:'NFPA熱ストレス指針',
+    finding:'大量発汗時に水のみを補給すると希釈性低ナトリウム血症を招く。ナトリウム補充が熱中症・パフォーマンス低下の予防に直結する。', usedIn:['サプリメント（Tier1）','当番日栄養プロトコル'] },
   { d:'supplement', topic:'カリウム喪失（発汗）', ref:'（発汗研究）', src:'—',
     finding:'発汗1時間で最大200mg以上のカリウムが失われる。', usedIn:['サプリメント（電解質）'],
     caveat:'「98.7%不足」という数値の一次研究は未特定。発汗量が多い職種で補充が重要という点は妥当。' },
-  { d:'supplement', topic:'クルクミンの吸収率', ref:'Hewlings (2017)', src:'—',
-    finding:'BCM-95形態は標準ウコン粉末の6〜7倍の吸収率を示す。', usedIn:['サプリメント（Tier3・50代以降の関節保護）'] },
-  { d:'supplement', topic:'ALDH2多型と栄養戦略', ref:'（社内資料 第3.1.3節）', src:'—',
-    finding:'日本人の約半数が持つALDH2不活性型では、オメガ3+ビタミンEの積極摂取が特に重要。', usedIn:['サプリメント'],
-    caveat:'一次文献未特定。外部の査読論文で裏付けを取ること。' },
-
-  { d:'supplement', topic:'クレアチンと認知機能・筋力', ref:'Lanhers (2017) / Rawson (2011)', src:'—',
-    finding:'クレアチンは筋力・無酸素パワーに加え、睡眠不足下での認知機能・短期記憶も改善する。腎機能正常者での長期摂取は安全。', usedIn:['サプリメント（Tier1）'] },
-  { d:'supplement', topic:'オメガ3と慢性炎症・筋損傷回復', ref:'ISSFAL (2019) / Smith (2011)', src:'—',
-    finding:'EPA+DHAの摂取により慢性炎症が抑制され、運動誘発性筋損傷（EIMD）からの回復が促進される。推奨は合計1,500〜2,000mg/日。', usedIn:['サプリメント（Tier1）','出動連動 抗酸化プロトコル'] },
-  { d:'supplement', topic:'出動暴露に応じた抗酸化の増量', ref:'（運用上の目安）', src:'—',
-    finding:'火災ガス暴露による酸化ストレスに対し、暴露量（直近72時間・7日・30日の煙暴露回数と活動時間）に応じて抗酸化系を4段階で増量する。', usedIn:['サプリメント','分析レポート（出動・火災暴露記録）'],
-    caveat:'増量幅そのものは運用上の目安であり、暴露量と至適用量の関係を示した一次研究には基づいていない。' },
-  { d:'supplement', topic:'ビタミンD3の目標血中濃度', ref:'Endocrine Society (2024) / Nutrients (2025)', src:'—',
-    finding:'血中25(OH)D の目標値は40〜60ng/mL。K2の同時摂取によりカルシウムを骨へ沈着させ血管石灰化を防ぐ。', usedIn:['サプリメント（Tier1）'] },
-  { d:'supplement', topic:'マグネシウムと睡眠の質', ref:'Nielsen (2010) / Abbasi (2012)', src:'—',
-    finding:'マグネシウム補充により睡眠の質と筋痙攣が改善する。形態は酸化Mgよりグリシン酸塩が吸収率3〜4倍。', usedIn:['サプリメント（Tier2）'] },
-  { d:'supplement', topic:'電解質と発汗時の水分補給', ref:'ACSM水分補給GL (2007) / Baker (2019)', src:'NFPA熱ストレス指針',
-    finding:'大量発汗時に水のみを補給すると希釈性低ナトリウム血症を招く。ナトリウム補充が熱中症・パフォーマンス低下の予防に直結する。', usedIn:['サプリメント（Tier1）','当番日栄養プロトコル'] },
-  { d:'supplement', topic:'コラーゲン+ビタミンCと腱', ref:'Shaw et al. (2017)', src:'JAP',
-    finding:'ゼラチン（コラーゲン）とビタミンCの併用摂取が腱・靭帯のコラーゲン合成を促進する。', usedIn:['サプリメント（Tier3）'] },
-  { d:'supplement', topic:'カフェインとパフォーマンス', ref:'Grgic et al. (2018)', src:'BJSM',
-    finding:'体重1kgあたり3〜6mgのカフェインが筋力・持久力の双方を向上させる。上限は400mg/日。', usedIn:['サプリメント（Tier3）'] },
-  { d:'supplement', topic:'L-シトルリンと血流', ref:'Pérez-Guisado (2010) / Suzuki (2016)', src:'—',
-    finding:'トレーニング60〜90分前の6〜8g摂取により一酸化窒素産生が増加し、パフォーマンスが向上する。', usedIn:['サプリメント（Tier2）'] },
-  { d:'supplement', topic:'クルクミンと運動後の炎症', ref:'Drobnic (2014) / Hewlings (2017)', src:'—',
-    finding:'クルクミン摂取が運動後の筋肉痛と炎症マーカーを軽減する。BCM-95形態は標準粉末の6〜7倍の吸収率。', usedIn:['サプリメント（Tier3）','出動連動 抗酸化プロトコル'] },
-  { d:'supplement', topic:'ビタミンCと免疫・コラーゲン', ref:'Hemilä (2017) / Shaw (2017)', src:'—',
-    finding:'ビタミンCは激しい運動を行う集団で上気道感染リスクを低減し、コラーゲン合成にも必要。', usedIn:['サプリメント（Tier3）','出動連動 抗酸化プロトコル'] },
+  { d:'supplement', topic:'SGIRサプリメント完全ガイド2', ref:'SGIR (2026)', src:'iHerbアフィリエイト広告を含む無料ガイド',
+    finding:'研究でわかっていることと作者の体感を分けて書く方針のガイド。成分ごとの効果・量・注意を、NIH ODS・EFSA・ISSNなどを根拠にまとめている。', usedIn:['サプリメント'],
+    caveat:'商品の推奨と紹介コードは広告のためアプリには載せていない。数値は一次文献で確認したものだけを反映。' },
 
   // ── 腸内環境 ──
-  { d:'gut', topic:'プロバイオティクスと夜勤', ref:'Griffith University (2021)', src:'夜勤者対象',
-    finding:'夜勤者を対象としたマルチストレイン・プロバイオティクスの介入研究。推奨は100億〜1,000億CFU/日。', usedIn:['サプリメント（Tier2）','腸内環境管理'] },
+  { d:'gut', topic:'プロバイオティクスと夜勤', ref:'West et al. (2021)', src:'Front Immunol（交代勤務者）',
+    finding:'交代勤務者にDDS-1またはUABla-12（各100億CFU/日）を投与した試験。夜勤期間の主な指標に群間差はなかった。', usedIn:['サプリメント（Tier2）','腸内環境管理'],
+    caveat:'予備的な結果。効果は菌株ごとに異なる。' },
   { d:'gut', topic:'腸脳相関', ref:'Cryan et al. (2019)', src:'Nature Reviews',
     finding:'腸脳軸と腸内フローラが情動・ストレス応答に及ぼす影響を包括的にレビュー。', usedIn:['腸内環境管理'] },
 ];
