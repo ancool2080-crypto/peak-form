@@ -1,6 +1,6 @@
 // PEAK FORM Service Worker
 // キャッシュ名にタイムスタンプを埋め込み → デプロイのたびに自動更新
-const CACHE = 'peak-form-20261113b';
+const CACHE = 'peak-form-20261223';
 
 const ASSETS = [
   './',
@@ -20,12 +20,13 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 
-// アクティベート時: 古いキャッシュを全削除
+// アクティベート時: 自分の古いキャッシュを削除
+// 同じドメイン(github.io)の別アプリもキャッシュを共有しているため、消すのは「peak-form-」で始まる自分の古いものだけ
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(k => k !== CACHE).map(k => {
+        keys.filter(k => k.startsWith('peak-form-') && k !== CACHE).map(k => {
           console.log('PEAK FORM SW: 古いキャッシュ削除', k);
           return caches.delete(k);
         })
