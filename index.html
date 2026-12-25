@@ -61,6 +61,10 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 /* グリッドの子は既定だと中身の最小幅まで広がり、列ごと画面外へ押し出すため 0 にする */
 .grid2>*,.grid3>*,.grid4>*,[style*="display:grid"]>*{min-width:0}
 canvas{max-width:100%}
+.wc-row{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--text);cursor:pointer}
+.wc-row input[type=checkbox]{width:20px;height:20px;flex-shrink:0;padding:0}
+.steps-ol{margin:0;padding-left:1.4em;font-size:12.5px;color:var(--text2);line-height:1.8}
+.steps-ol li{margin-bottom:8px}.steps-ol strong{color:var(--text)}
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .tbl-scroll>table{min-width:100%}
 @media(max-width:600px){.tbl-scroll th,.tbl-scroll td{white-space:nowrap}.tbl-scroll .tbl-text th,.tbl-scroll .tbl-text td{white-space:normal}.tbl-scroll td.muted,.tbl-scroll td.wrap{white-space:normal;min-width:10em}.split-sm{grid-template-columns:1fr!important}}
@@ -361,7 +365,7 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div id="d-weekly-volume"><div class="muted">今週のトレーニング記録がありません</div></div>
     <div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6">
       CF種目1セット = 主働筋1.0 + 補助筋0.5セット換算（Henselmans分数カウント）<br>
-      <span id="volume-level-note">目安：初心者MEV = 部位別週4〜6セット / スイートスポット = 週8セット / MRV = 週16セット</span>
+      <span id="volume-level-note">目安：部位ごとに最低 週4〜6セット / 効率がよい 週8セットまで / 上限 週16セット</span>
     </div>
   </div>
   <div class="card"><div class="card-header-bar"></div><div class="h3" style="margin-bottom:14px">直近のトレーニング</div><div id="d-recent-trainings"><div class="muted">記録がありません</div></div></div>
@@ -422,8 +426,8 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div class="card card-blue" style="margin-bottom:18px"><div class="row-between"><div><div class="h3" id="prog-session-name">—</div><div class="muted" id="prog-session-focus" style="margin-top:3px"></div></div><div class="row" style="gap:8px"><div id="prog-phase-advice" class="badge badge-blue"></div><button class="btn btn-primary btn-sm" onclick="loadProgramToTraining()">記録画面に読み込む ↗</button></div></div></div>
     <div class="card" style="margin-bottom:18px">
       <div class="card-header-bar amber"></div>
-      <div class="row-between" style="margin-bottom:10px"><div class="h3">フェーズ別RIR指針（種目タイプ別）</div><span class="badge badge-purple" style="font-size:10px">Refalo et al. 2022 準拠 <span onclick="openEvidence('RIR')" style="color:var(--accent2);cursor:pointer"></span></span></div>
-      <div class="alert alert-info" style="margin-bottom:12px;font-size:12px">RPE9〜10は種目の安全性に応じて使い分けます。回復確認＋前回より良いパフォーマンスが出ている（プログレッシブオーバーロード指標あり）が前提条件です。</div>
+      <div class="row-between" style="margin-bottom:10px"><div class="h3">フェーズ別RIR指針（種目タイプ別）</div><span class="badge badge-purple" style="font-size:10px">運用の目安</span></div>
+      <div class="alert alert-info" style="margin-bottom:12px;font-size:12px">RIR＝あと何回できるか。筋肥大は限界に近いほどわずかに増え、最大筋力は限界までの近さとほとんど関係しません。限界まで行うほど疲労が残るので、大きな種目は余裕を残し、単関節の種目で追い込みます。<br><strong>当番明け・寝不足・体調不良の日は、表のRIRに2を足してください。</strong>当務中に鍛えるなら出動の少ない時間帯に。消防士18人の試験では、筋トレ直後に筋力やパワーが落ちていました。</div>
       <table><thead><tr><th>フェーズ</th><th>コンパウンド（フリー）</th><th>マシン系</th><th>アイソレーション</th><th>レップ数目安</th></tr></thead><tbody>
         <tr><td><span class="badge badge-blue">蓄積期</span></td><td class="mono">RIR 3〜4</td><td class="mono">RIR 2〜3</td><td class="mono">RIR 1〜2</td><td class="muted">8〜15 rep</td></tr>
         <tr><td><span class="badge badge-amber">強化期</span></td><td class="mono">RIR 2〜3</td><td class="mono">RIR 1〜2</td><td class="mono">RIR 0〜1</td><td class="muted">8〜12 rep</td></tr>
@@ -435,11 +439,11 @@ input[type=range]:focus{border:none;box-shadow:none}
         <summary>変換期の6〜8rep・プログレッシブオーバーロードの解説</summary>
         <div class="expl-body"><div style="margin-top:12px;padding:10px 12px;background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.2);border-radius:var(--rs)">
         <div style="font-size:11px;font-weight:700;color:var(--accent5);margin-bottom:5px">変換期の6〜8repについて（Morton et al. 2016 / Schoenfeld et al. 2017）</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.6">6〜8rep（80〜85%1RM）でも8〜12repと同等の筋肥大が起こることが確認されています。さらに神経系適応（最大筋力向上）では6〜8repが明確に優れるため、消防士の装備・現場対応能力向上に直結します。コンパウンド種目はRIR1〜2（Failure到達は不要・怪我リスク上昇）、アイソレーションのみRIR0〜1を許容します。</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">6〜8rep（80〜85%1RM）でも8〜12repと同等の筋肥大が起こることが確認されています。さらに神経系適応（最大筋力向上）では6〜8repが明確に優れるため、消防士の装備・現場対応能力向上に直結します。コンパウンド種目はRIR1〜2（限界まで行う必要はなく、疲労が増える）、アイソレーションのみRIR0〜1を許容します。</div>
       </div>
       <div style="margin-top:10px;padding:10px 12px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:var(--rs)">
-        <div style="font-size:11px;font-weight:700;color:var(--accent4);margin-bottom:5px">プログレッシブオーバーロード：Double Progression法（最も根拠が強い方法）</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.6"><strong style="color:var(--text)">①</strong> 設定レップ範囲の上限を全セット達成する → <strong style="color:var(--text)">②</strong> 次回セッションから重量を+2.5〜5kg引き上げ、レップ目標を下限にリセット → <strong style="color:var(--text)">③</strong> 再び上限に到達するまで継続。この「回数達成→重量UP」サイクルが、プログレッシブオーバーロードを最も安全かつ継続的に実現する実用的な方法として研究で支持されています（Ralston et al. 2017/2020）。</div>
+        <div style="font-size:11px;font-weight:700;color:var(--accent4);margin-bottom:5px">プログレッシブオーバーロード：Double Progression法</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6"><strong style="color:var(--text)">①</strong> 設定レップ範囲の上限を全セット達成する → <strong style="color:var(--text)">②</strong> 次回セッションから重量を+2.5kg（脚などの大きな種目は+5kgまで）引き上げ、レップ目標を下限にリセット → <strong style="color:var(--text)">③</strong> 再び上限に到達するまで継続。回数を増やす方法と重量を増やす方法は、8週間の比較試験で筋肥大・筋力ともほぼ同じ結果でした（Plotkin et al. 2022）。両方を順に使うこの方法は、無理なく続けやすいのが利点です。</div>
       </div></div>
       </details>
 
@@ -571,7 +575,7 @@ input[type=range]:focus{border:none;box-shadow:none}
         <input type="number" id="t-cardio-kcal" placeholder="300" min="0" oninput="this.dataset.manualEdit=this.value?'1':'';">
         <div id="kcal-estimate-hint" style="display:none;font-size:10px;color:var(--text3);margin-top:4px;line-height:1.5"></div></div>
       </div>
-      <div id="cardio-zone-hint" class="alert alert-info" style="font-size:12px;margin-bottom:10px">ゾーン2は脂肪燃焼効率が高く、筋トレパフォーマンスへの影響が最小。Pelland et al. 推奨のゾーン2を基本とし、週1〜2回のみ高強度（ゾーン3〜4）を取り入れましょう。</div>
+      <div id="cardio-zone-hint" class="alert alert-info" style="font-size:12px;margin-bottom:10px">疲れが残りにくいゾーン2を基本に、週1〜2回だけ高強度（ゾーン3〜4）を入れます。体脂肪の減り方は、ゾーンよりも1日の収支で決まります。</div>
     </div>
 
     <!-- 筋力トレーニング種目リスト -->
@@ -773,17 +777,16 @@ input[type=range]:focus{border:none;box-shadow:none}
       <span class="badge badge-green" style="font-size:10px">SGIR HQ + エビデンス統合</span>
     </div>
     <div class="muted" style="font-size:12px;margin-bottom:14px">食事優先の原則（バルクアップガイド第6章）に基づき、食品から最大限の栄養を確保する。毎日食べるべき食材と週3〜4回の食材を分類。</div>
-    <!-- docx第4.1節 + 第2章ベース -->
     <div class="label" style="margin-bottom:8px">毎日食べるべき食材 Top10（A級）</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-bottom:14px">
       <div class="card-sm" style="padding:8px;border-color:rgba(74,158,255,0.3)"><div style="font-size:12px;font-weight:600">サーモン/青魚</div><div style="font-size:10px;color:var(--text2)">EPA+DHA・EIMD抑制</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(255,69,96,0.3)"><div style="font-size:12px;font-weight:600">全卵（3〜6個）</div><div style="font-size:10px;color:var(--text2)">ロイシン・コリン・MPS最大化</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">鶏むね肉</div><div style="font-size:10px;color:var(--text2)">アンセリン・抗疲労</div></div>
-      <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">納豆</div><div style="font-size:10px;color:var(--text2)">K2・腸活・ナットウキナーゼ</div></div>
+      <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">納豆</div><div style="font-size:10px;color:var(--text2)">たんぱく質・K2・発酵食品。ワルファリン服用中は食べない</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(167,139,250,0.3)"><div style="font-size:12px;font-weight:600">ブルーベリー</div><div style="font-size:10px;color:var(--text2)">ROS早期正常化・回復食</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">ブロッコリー</div><div style="font-size:10px;color:var(--text2)">スルフォラファン・解毒酵素誘導</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">さつまいも</div><div style="font-size:10px;color:var(--text2)">電解質補充（カリウム）・持続燃料</div></div>
-      <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">ほうれん草</div><div style="font-size:10px;color:var(--text2)">Mg欠乏率94%対策・鉄・葉酸</div></div>
+      <div class="card-sm" style="padding:8px;border-color:rgba(34,197,94,0.3)"><div style="font-size:12px;font-weight:600">ほうれん草</div><div style="font-size:10px;color:var(--text2)">マグネシウム・鉄・葉酸</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(245,166,35,0.3)"><div style="font-size:12px;font-weight:600">アーモンド</div><div style="font-size:10px;color:var(--text2)">ビタミンE・Mg・抗酸化</div></div>
       <div class="card-sm" style="padding:8px;border-color:rgba(74,158,255,0.3)"><div style="font-size:12px;font-weight:600">ギリシャヨーグルト</div><div style="font-size:10px;color:var(--text2)">就寝中MPS維持・腸活</div></div>
     </div>
@@ -801,17 +804,44 @@ input[type=range]:focus{border:none;box-shadow:none}
       <div class="card-sm" style="padding:8px;border-color:rgba(245,166,35,0.3)"><div style="font-size:12px;font-weight:600">かぼちゃ</div><div style="font-size:10px;color:var(--text2)">βカロテン・高熱環境の粘膜保護</div></div>
     </div>
     <!-- 消防士特有の欠乏リスク表 -->
-    <div class="label" style="margin-bottom:8px">消防士の微量栄養素 欠乏リスクランキング（docx第2章）</div>
-    <table style="font-size:11px;margin-bottom:10px">
-      <thead><tr><th>栄養素</th><th>欠乏率</th><th>欠乏リスク</th><th>主な食品源</th></tr></thead>
-      <tbody>
-        <tr><td><strong>カリウム</strong></td><td class="mono" style="color:var(--accent)">高リスク</td><td class="muted">筋痙攣・心機能低下・血圧上昇（発汗による急速消耗）</td><td>アボカド・バナナ・ほうれん草</td></tr>
-        <tr><td><strong>ビタミンD</strong></td><td class="mono" style="color:var(--accent)">〜75%</td><td class="muted">疲労骨折・筋力低下・免疫低下（屋内・夜勤で特にリスク高）</td><td>サーモン・サバ・卵</td></tr>
-        <tr><td><strong>マグネシウム</strong></td><td class="mono" style="color:var(--accent)">高リスク</td><td class="muted">筋痙攣・インスリン感受性低下（発汗・運動で需要20%増）</td><td>カボチャの種・アーモンド・海藻</td></tr>
-        <tr><td><strong>亜鉛</strong></td><td class="mono" style="color:var(--accent3)">不十分</td><td class="muted">テストステロン低下・傷の治癒遅延</td><td>牡蠣・牛赤身・カボチャの種</td></tr>
-        <tr><td><strong>鉄分</strong></td><td class="mono" style="color:var(--accent3)">不十分</td><td class="muted">酸素運搬能力低下・疲労感</td><td>牛モモ肉・レバー・あさり</td></tr>
-      </tbody>
-    </table>
+    <div class="label" style="margin-bottom:8px">消防士が食事でとり足りていない栄養素</div>
+    <div class="muted" style="font-size:12px;line-height:1.7;margin-bottom:8px">米国カリフォルニア州の男性消防士150人の食事記録（3日間）を、軍の摂取基準と比べた結果です。「基準に届かない人の割合」で、体内の欠乏率ではありません。</div>
+    <div style="margin-bottom:12px">
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.7">
+        <div style="display:flex;justify-content:space-between;gap:10px"><strong style="font-size:13px">カリウム</strong><span class="mono" style="color:var(--accent3)">98.7%</span></div>
+        <div style="color:var(--text2)">血圧が上がりやすい。大量の発汗でも失われる</div>
+        <div>ほうれん草・いも・バナナ・アボカド</div>
+      </div>
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.7">
+        <div style="display:flex;justify-content:space-between;gap:10px"><strong style="font-size:13px">ビタミンD</strong><span class="mono" style="color:var(--accent3)">95.3%</span></div>
+        <div style="color:var(--text2)">骨が弱くなる。日光でも作られるので、食事だけでは判断できない</div>
+        <div>サケ・サバ・きのこ・卵</div>
+      </div>
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.7">
+        <div style="display:flex;justify-content:space-between;gap:10px"><strong style="font-size:13px">マグネシウム</strong><span class="mono" style="color:var(--accent3)">94.0%</span></div>
+        <div style="color:var(--text2)">筋肉と神経の働きに影響。激しい運動で必要量が1〜2割増える可能性</div>
+        <div>ナッツ・海藻・豆腐・玄米</div>
+      </div>
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.7">
+        <div style="display:flex;justify-content:space-between;gap:10px"><strong style="font-size:13px">亜鉛</strong><span class="mono" style="color:var(--accent3)">平均が基準未満</span></div>
+        <div style="color:var(--text2)">傷の治りが遅い。欠乏するとテストステロンも下がる</div>
+        <div>牡蠣・牛赤身・カボチャの種</div>
+      </div>
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.7">
+        <div style="display:flex;justify-content:space-between;gap:10px"><strong style="font-size:13px">食物繊維</strong><span class="mono" style="color:var(--accent3)">平均が基準未満</span></div>
+        <div style="color:var(--text2)">便通や腸内環境に影響</div>
+        <div>大麦・オートミール・豆・野菜・きのこ</div>
+      </div>
+    </div>
+    <div class="card-sm" style="padding:12px;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px">吸収を助ける食べ合わせ</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.8">
+        <strong>鉄</strong>：赤身肉・魚の鉄は吸収されやすい。野菜や豆の鉄は、肉・魚かビタミンCの多い食品と一緒に。お茶やコーヒーは食後に時間を空ける。同じ調査で、消防士の鉄の摂取は足りていた<br>
+        <strong>ビタミンA・D・E・K</strong>：油を使った料理や脂質のある食事と一緒に<br>
+        <strong>ビタミンB12</strong>：植物性の食品にはほとんど含まれない。肉・魚・卵・乳製品からとる<br>
+        <strong>カルシウム</strong>：ほうれん草はシュウ酸が多く吸収されにくい。牛乳・小魚・小松菜を使う
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -964,7 +994,11 @@ input[type=range]:focus{border:none;box-shadow:none}
   <!-- 重要前提 -->
   <div class="alert alert-warn" style="margin-bottom:18px;font-size:13px;line-height:1.7">
     <div><strong>重要な前提：サプリで治そうとしない</strong><br>
-    プロバイオティクスやエビオスを大量に摂取する前に、まず腸内環境の基盤を整えることが最優先です。腸内環境は菌の数よりも<strong>環境が大事</strong>であり、環境が整っていないといくら善玉菌を増やしても意味がありません。まず腸を壊す要因を取り除き、善玉菌が育ちやすい環境を作ることから始めましょう。</div>
+    菌のサプリを足す前に、食事・睡眠・飲酒を見直すほうが先です。プロバイオティクスの効果は菌株ごとに違い、交代勤務者の試験では主な指標に差がありませんでした。</div>
+  </div>
+  <div class="alert alert-danger" style="margin-bottom:18px;font-size:13px;line-height:1.7">
+    <div><strong>次の症状があれば、食事を工夫する前に受診してください</strong><br>
+    便に血が混じる・黒いタール状の便、続く腹痛や下痢、理由のない体重減少、貧血を指摘された。50歳未満の大腸がんでも、診断の数か月以上前から血便・腹痛・下痢・鉄欠乏性貧血が多く見られています。</div>
   </div>
 
   <!-- Progress -->
@@ -980,37 +1014,37 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div class="step-card" id="gut-step-0">
     <div class="step-number">1</div>
     <div class="step-title"><div class="step-check" id="sc-0" onclick="toggleStepComplete(0)"></div>STEP 1　腸に負担をかけるものを減らす</div>
-    <div class="muted" style="margin-bottom:14px">これをやらずにサプリを飲んでも意味がありません。最優先で排除すべき食材・習慣です。リーキーガット症候群、慢性炎症、悪玉菌の増殖を引き起こす可能性があります。</div>
+    <div class="muted" style="margin-bottom:14px">まず減らすものから始めます。人での証拠の強さは項目ごとに違うので、効果のはっきりしているものから順に取り組んでください。</div>
     <div id="gut-tasks-0">
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,0)"></div><div class="step-task-text"><strong>超加工食品を排除</strong>：菓子パン・スナック菓子・インスタント食品。腸内細菌叢のバランスを崩し、炎症性サイトカインの産生を促進。</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,1)"></div><div class="step-task-text"><strong>乳化剤を含む食品を排除</strong>：ポリソルベート80・カルボキシメチルセルロースなど。腸粘膜のバリア機能を低下させ、リーキーガットの原因となります。</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,2)"></div><div class="step-task-text"><strong>人工甘味料を排除</strong>：スクラロース・アスパルテーム・サッカリン。腸内細菌叢の組成を変化させ、グルコース不耐性を引き起こす可能性があります。</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,3)"></div><div class="step-task-text"><strong>アルコールを完全排除（2週間）</strong>：過度の飲酒は腸粘膜を傷つけ、腸内細菌のバランスを崩します。特に高濃度アルコールは腸壁を直接損傷します。</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,4)"></div><div class="step-task-text"><strong>高FODMAP食品を一時的に制限</strong>：腸が弱っている間は以下の食品を制限（健康な人には問題なし）。</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,0)"></div><div class="step-task-text"><strong>超加工食品を減らす</strong>：菓子パン・スナック菓子・インスタント食品。食べすぎにつながりやすく、食物繊維も少ない。</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,1)"></div><div class="step-task-text"><strong>乳化剤の多い食品を減らす</strong>：16人の試験で、カルボキシメチルセルロース（CMC）を1日15g、11日間とった群は腸内細菌の多様性が下がりました。ふだんの量での影響はまだわかっていません。</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,2)"></div><div class="step-task-text"><strong>人工甘味料をとりすぎない</strong>：スクラロース・サッカリンなど。腸内細菌や血糖への影響は、人の試験で結果が分かれています。お腹が張る人は控えて様子を見てください。</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,3)"></div><div class="step-task-text"><strong>アルコールを2週間やめてみる</strong>：多量の飲酒は腸の粘膜を傷めます。睡眠と体脂肪にも効くので、最初に取り組む価値があります。</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(0,4)"></div><div class="step-task-text"><strong>お腹の張り・痛み・下痢が続く人だけ、高FODMAP食品を一時的に制限</strong>：症状のない人には不要です。食物繊維まで減ってしまいます。</div></div>
     </div>
     <details class="expl">
       <summary>詳しい解説を読む</summary>
       <div class="expl-body">
     <div style="margin-top:14px">
-      <div class="label">腸が敏感な人が制限すべき食品（高FODMAP）</div>
+      <div class="label">お腹が敏感な人に症状が出やすい食品（高FODMAP）</div>
       <div class="grid3" style="gap:8px;margin-top:8px">
         <div class="card-sm" style="padding:12px;border-color:rgba(255,69,96,0.2);background:rgba(255,69,96,0.04)">
-          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">グルテン（最大のトラブル源）</div>
-          <div style="font-size:12px;color:var(--text2)">小麦・ライ麦・大麦・玉ねぎ・ニンニク・ネギ・アスパラガス。腸の透過性を高め、炎症反応を引き起こす可能性があります。</div>
+          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">フルクタン・GOS</div>
+          <div style="font-size:12px;color:var(--text2)">小麦・ライ麦・玉ねぎ・ニンニク・ネギの白い部分・豆類。「グルテンが合わない」と感じる59人の試験では、症状を起こしたのはグルテンではなくフルクタンでした。</div>
         </div>
         <div class="card-sm" style="padding:12px;border-color:rgba(255,69,96,0.2);background:rgba(255,69,96,0.04)">
           <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">乳糖</div>
-          <div style="font-size:12px;color:var(--text2)">牛乳・ヨーグルト・大量のチーズ。乳糖不耐症の人は消化できず、ガスや腹痛の原因となります。</div>
+          <div style="font-size:12px;color:var(--text2)">牛乳・ヨーグルトなど。乳糖不耐症の人はガスや腹痛が出ます。乳糖を除いた牛乳や熟成チーズなら合うことが多いです。</div>
         </div>
         <div class="card-sm" style="padding:12px;border-color:rgba(255,69,96,0.2);background:rgba(255,69,96,0.04)">
-          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">高FODMAP食品</div>
-          <div style="font-size:12px;color:var(--text2)">小腸で吸収されにくく、大腸で急速に発酵する糖質群。過敏性腸症候群の症状を悪化させます。</div>
+          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">果糖・ポリオール</div>
+          <div style="font-size:12px;color:var(--text2)">りんご・梨・マンゴー・はちみつ・きのこ・キシリトールなど。小腸で吸収されにくく、大腸で発酵してガスになります。</div>
         </div>
       </div>
       <div style="margin-top:10px;padding:10px 12px;background:rgba(74,158,255,0.06);border:1px solid rgba(74,158,255,0.2);border-radius:var(--rs)">
-        <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:4px">低FODMAP安全食品（除外フェーズ中に食べて良いもの）</div>
+        <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:4px">除外している間も食べてよいもの（低FODMAP）</div>
         <div style="font-size:12px;color:var(--text2);line-height:1.7">
-          <strong>炭水化物：</strong>白米（最も安全）・じゃがいも・さつまいも・米粉製品・キヌア少量<br>
+          <strong>炭水化物：</strong>白米・じゃがいも・米粉製品・さつまいも（少量）・キヌア<br>
           <strong>タンパク質：</strong>肉類全般（牛・豚・鶏）・魚類全般・卵・乳糖フリー乳製品<br>
           <strong>野菜：</strong>にんじん・ほうれん草・ズッキーニ・きゅうり・トマト・小松菜<br>
           <strong>果物（少量）：</strong>バナナ（熟しすぎていないもの）・ブルーベリー・いちご・オレンジ
@@ -1025,13 +1059,13 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div class="step-card" id="gut-step-1">
     <div class="step-number">2</div>
     <div class="step-title"><div class="step-check" id="sc-1" onclick="toggleStepComplete(1)"></div>STEP 2　環境を整えてから善玉菌を育てる</div>
-    <div class="muted" style="margin-bottom:14px">いきなりプロバイオティクスを大量摂取することは非推奨です。善玉菌を大量投入すると下痢・ガス・腹部膨満につながるリスクがあります。まずは<strong>プレバイオティクス（腸内細菌のエサ）</strong>を先に増やし、善玉菌が育ちやすい環境を整えることが重要です。</div>
+    <div class="muted" style="margin-bottom:14px">腸内細菌のエサになる<strong>食物繊維（プレバイオティクス）</strong>を先に増やします。急に増やすとガスや張りが出るので、1〜2週間かけて少しずつ増やしてください。</div>
     <div id="gut-tasks-1">
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,0)"></div><div class="step-task-text">オートミールを毎朝摂取（β-グルカンという水溶性食物繊維が豊富。善玉菌のエサとなり、短鎖脂肪酸の産生を促進）</div></div>
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,1)"></div><div class="step-task-text">海藻類（もずく・わかめ・昆布）を週3回以上摂取（フコイダン・アルギン酸などの水溶性食物繊維が豊富）</div></div>
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,2)"></div><div class="step-task-text">ごぼうを週2〜3回摂取（イヌリンという水溶性食物繊維が豊富。ビフィズス菌の増殖を促進）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,3)"></div><div class="step-task-text">冷やした白米・芋類を活用（レジスタントスターチが増加。善玉菌のエサとなり、腸内細菌の多様性を高める）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,4)"></div><div class="step-task-text">水分2.5〜3L/日を徹底（腸の蠕動運動サポート。便秘予防の最も優先度が高い対策）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,3)"></div><div class="step-task-text">冷やした白米・芋類を活用（冷えると消化されにくいでんぷんが増え、腸内細菌のエサになる）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(1,4)"></div><div class="step-task-text">水分をこまめにとる（食事以外で1日1.5〜2L、汗をかく日は多めに。食物繊維を増やすときは特に大切）</div></div>
     </div>
     <details class="expl">
       <summary>詳しい解説を読む</summary>
@@ -1052,13 +1086,13 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div class="step-card" id="gut-step-2">
     <div class="step-number">3</div>
     <div class="step-title"><div class="step-check" id="sc-2" onclick="toggleStepComplete(2)"></div>STEP 3　発酵食品と食材の多様性</div>
-    <div class="muted" style="margin-bottom:14px">腸内細菌の多様性が高いほど、良い状態になる傾向があります。研究では、腸内細菌の多様性が高い人ほど肥満・糖尿病・炎症性腸疾患などのリスクが低いことが示されています。毎日同じ食材を食べるのではなく、タンパク質源・脂質源・炭水化物源をそれぞれバリエーションを持たせることが重要です。</div>
+    <div class="muted" style="margin-bottom:14px">健康な成人36人の試験では、発酵食品を増やした群で腸内細菌の多様性が上がり、炎症の指標が下がりました。食物繊維だけを増やした群では、期間中に多様性は変わりませんでした。両方を続けるのが現実的です。</div>
     <div id="gut-tasks-2">
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,0)"></div><div class="step-task-text">ぬか漬け・キムチ・味噌汁を毎日1品摂取（生きた乳酸菌。腸内細菌の多様性を高める）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,0)"></div><div class="step-task-text">発酵食品を毎日1品から（ヨーグルト・納豆・ぬか漬け・キムチ。漬物と味噌汁は塩分に注意。ワルファリン服用中は納豆を食べない）</div></div>
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,1)"></div><div class="step-task-text">タンパク質源を日替わりで変える（鶏胸肉・サーモン・牛赤身・卵をローテーション）</div></div>
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,2)"></div><div class="step-task-text">炭水化物源を変える（白米・さつまいも・じゃがいも・オートミールをローテーション）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,3)"></div><div class="step-task-text">週30種類以上の植物性食品を目標に（腸内細菌の多様性を高めるための理想的な摂取量）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,4)"></div><div class="step-task-text">環境が整ったらプロバイオティクス（100億CFU以上）を追加（STEP 2完了後に導入）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,3)"></div><div class="step-task-text">植物性食品の種類を増やす（週30種類は観察研究から出た目安。届かなくても、いまより数種類増やせば十分）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(2,4)"></div><div class="step-task-text">プロバイオティクスは任意（使うなら菌株名のわかる製品を4週間試し、変化がなければやめる）</div></div>
     </div>
     <details class="expl">
       <summary>詳しい解説を読む</summary>
@@ -1078,24 +1112,24 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div class="step-card" id="gut-step-3">
     <div class="step-number">4</div>
     <div class="step-title"><div class="step-check" id="sc-3" onclick="toggleStepComplete(3)"></div>STEP 4　自律神経とストレスへの対処</div>
-    <div class="muted" style="margin-bottom:14px">腸は「第二の脳」と呼ばれ、脳腸相関という密接な関係があります。腸と脳は迷走神経を通じて双方向に情報をやり取りしており、ストレスや自律神経の乱れは直接腸内環境に影響を与えます。<strong>睡眠とストレス管理は食事と同レベルで重要です。</strong></div>
+    <div class="muted" style="margin-bottom:14px">腸と脳は神経やホルモンを通じて影響し合っています。強いストレスや寝不足のときにお腹の調子が崩れるのはこのためです。</div>
     <div id="gut-tasks-3">
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,0)"></div><div class="step-task-text">毎日7〜8時間の睡眠を確保（研究では睡眠6時間未満の人は腸内細菌の多様性が低下することが示されています）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,1)"></div><div class="step-task-text">毎日10分の瞑想・深呼吸（ストレスホルモンは悪玉菌の増殖を促進する可能性があります。副交感神経優位化が鍵）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,2)"></div><div class="step-task-text">食事は急がず最低20分以上かけて咀嚼（交感神経優位の状態では消化が停止または機能低下します）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,3)"></div><div class="step-task-text">適度な有酸素運動を週150分（腸の運動異常＝ガス・便秘・下痢を防ぐ。腸粘膜の透過性亢進リスクも下がります）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,0)"></div><div class="step-task-text">7時間以上の睡眠を確保（当番明けは仮眠も含めて。寝不足と腸内細菌の関係は、人ではまだはっきりしていない）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,1)"></div><div class="step-task-text">毎日10分、深呼吸や瞑想などで気持ちを落ち着ける時間をつくる</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,2)"></div><div class="step-task-text">食事は急がず、よくかんで食べる（当務中に急いで食べた日は、次の食事を軽めに）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(3,3)"></div><div class="step-task-text">適度な有酸素運動を週150分（便通を助ける。長時間の激しい運動は、逆に腸の負担になることがある）</div></div>
     </div>
     <details class="expl">
       <summary>詳しい解説を読む</summary>
       <div class="expl-body">
     <div class="grid2" style="margin-top:14px;gap:8px">
       <div class="card-sm" style="border-color:rgba(255,69,96,0.25)">
-        <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">交感神経優位の影響（消防士に多い）</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.7">消化機能の低下／悪玉菌の増加／腸の運動異常（ガス・便秘・下痢）／腸粘膜の透過性亢進（リーキーガット）</div>
+        <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">緊張が続くと起こりやすいこと</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7">食欲や消化の低下／ガス・便秘・下痢／腸のバリア機能の一時的な低下。「リーキーガット」は病名として確立しておらず、治すとうたうサプリの根拠も足りません。</div>
       </div>
       <div class="card-sm" style="border-color:rgba(167,139,250,0.25)">
-        <div style="font-size:11px;font-weight:700;color:var(--accent5);margin-bottom:6px">消防士の腸脳相関リスク</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.7">緊急出動・精神的ストレスはコルチゾールを急上昇させ腸粘膜を傷つけます。クルクミン500mg/日・オメガ3 2g/日で炎症を抑制してください。</div>
+        <div style="font-size:11px;font-weight:700;color:var(--accent5);margin-bottom:6px">出動の多い日の過ごし方</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7">消化のよい食事と水分を先にとり、眠れるときに寝ます。炎症を抑える目的でクルクミンや高用量のオメガ3を足すのは勧めません（肝障害・心房細動の報告があるため）。</div>
       </div>
     </div>
   </div>
@@ -1106,17 +1140,17 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div class="step-card" id="gut-step-4">
     <div class="step-number">5</div>
     <div class="step-title"><div class="step-check" id="sc-4" onclick="toggleStepComplete(4)"></div>STEP 5　便で腸内環境を確かめる</div>
-    <div class="muted" style="margin-bottom:14px">朝の便は最も顕著に現れる腸内環境のバロメーターです。便の状態を観察することで、腸内環境の改善度を客観的に評価できます。</div>
+    <div class="muted" style="margin-bottom:14px">便の形は、腸を通る速さの目安になります。毎日記録して、自分のふだんの状態を知っておきましょう。</div>
 
     <!-- 理想の便チェックリスト -->
     <div class="grid2" style="gap:10px;margin-bottom:14px">
       <div class="card-sm" style="border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.04)">
         <div style="font-size:12px;font-weight:700;color:var(--accent4);margin-bottom:8px">✓ 理想的な便のサイン</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.9">バナナ型で適度な硬さ<br>臭いが強くない（発酵臭程度）<br>1日1〜2回の排便<br>出し切った感覚がある<br>色が茶色〜黄褐色<br>水に浮かずゆっくり沈む</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.9">バナナ型で適度な硬さ<br>無理なく出せて、出し切った感じがある<br>1日3回〜週3回の間で、いつもどおりの回数<br>色が茶色〜黄褐色</div>
       </div>
       <div class="card-sm" style="border-color:rgba(255,69,96,0.3);background:rgba(255,69,96,0.04)">
         <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">✕ 要注意なサイン</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.9">ガスが非常に臭い<br>便がベタついてトイレに張り付く<br>便秘と下痢を繰り返す<br>ウサギのフンのような硬コロコロ<br>色が黒すぎる or 極端に薄い<br>未消化の食べ物が多く混じる</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.9">便秘と下痢を繰り返す<br>ウサギのフンのような硬いコロコロ便<br>脂っぽく、水に浮く便が続く<br><strong>赤い血・黒いタール状・白っぽい便は、早めに受診</strong></div>
       </div>
     </div>
 
@@ -1145,23 +1179,23 @@ input[type=range]:focus{border:none;box-shadow:none}
       <div class="grid2" style="gap:8px">
         <div class="card-sm" style="padding:12px">
           <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px">ガスが臭い</div>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">原因：悪玉菌優位・食物繊維不足・タンパク質の腐敗発酵・肉類の過剰摂取</div>
-          <div style="font-size:12px;color:var(--accent4)">対策：水溶性食物繊維を増やし発酵食品を摂取。肉類を減らし野菜を増やす。</div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">考えられること：たんぱく質や、硫黄の多い食品（卵・ニンニク・ブロッコリーなど）が多い</div>
+          <div style="font-size:12px;color:var(--accent4)">対策：においだけなら心配は少ない。たんぱく質を1食にまとめず、数回に分ける。</div>
         </div>
         <div class="card-sm" style="padding:12px">
           <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px">便がベタつく</div>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">原因：脂質の消化不良・腸内炎症・リーキーガット・胆汁の分泌不足</div>
-          <div style="font-size:12px;color:var(--accent4)">対策：脂質摂取量を一時的に減らし、炎症を抑える食事（オメガ3・抗酸化食品）を摂取。</div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">考えられること：脂質のとりすぎ、消化不良</div>
+          <div style="font-size:12px;color:var(--accent4)">対策：脂質を一時的に減らす。脂っぽく浮く便が2週間以上続くなら受診する。</div>
         </div>
         <div class="card-sm" style="padding:12px">
           <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px">便秘と下痢の繰り返し</div>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">原因：プロバイオティクスの過剰摂取・高FODMAP食品の摂りすぎ・慢性的なストレス</div>
-          <div style="font-size:12px;color:var(--accent4)">対策：サプリを一時中止し、低FODMAP食を試す。ストレス管理を強化する。</div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">考えられること：過敏性腸症候群、ストレス、勤務の不規則さ、高FODMAP食品</div>
+          <div style="font-size:12px;color:var(--accent4)">対策：腹痛を伴って続くなら、まず受診。過敏性腸症候群と言われたら低FODMAP食を試す。</div>
         </div>
         <div class="card-sm" style="padding:12px">
           <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px">硬いコロコロ便</div>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">原因：水分不足（最も可能性が高い）・水溶性食物繊維の不足・マグネシウム不足</div>
-          <div style="font-size:12px;color:var(--accent4)">対策：1日2L以上の水分摂取。水溶性食物繊維を増やし、マグネシウム300〜400mgを補給。</div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">考えられること：食物繊維や水分の不足、便意のがまん、運動不足</div>
+          <div style="font-size:12px;color:var(--accent4)">対策：水分と水溶性食物繊維を増やす。マグネシウムのサプリは1日350mgまで（便秘薬の酸化マグネシウムとの合算に注意）。</div>
         </div>
       </div>
     </div>
@@ -1170,35 +1204,35 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div style="margin-top:14px"><div class="label" style="margin-bottom:8px">腸内環境改善の目標サイン</div>
     <div id="gut-tasks-4">
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(4,0)"></div><div class="step-task-text">毎朝ほぼ同じ時間に排便がある（規則性確立）</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(4,1)"></div><div class="step-task-text">ブリストルスケール Type 3〜4が7日以上継続</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(4,1)"></div><div class="step-task-text">ブリストルスケール Type 3〜5が7日以上続いている</div></div>
       <div class="step-task"><div class="step-task-check" onclick="toggleTask(4,2)"></div><div class="step-task-text">腹部膨満感・ガスの量と臭いが明らかに改善された</div></div>
-      <div class="step-task"><div class="step-task-check" onclick="toggleTask(4,3)"></div><div class="step-task-text">肌荒れ・疲労感・集中力・エネルギーレベルが改善された（腸脳相関の改善サイン）</div></div>
+      <div class="step-task"><div class="step-task-check" onclick="toggleTask(4,3)"></div><div class="step-task-text">お腹の不調で仕事や訓練に支障が出る日が減った</div></div>
     </div></div>
   </div>
 
   <!-- エレミネーションダイエット -->
   <div class="card card-purple" style="margin-top:18px">
     <div class="card-header-bar purple"></div>
-    <div class="h3" style="margin-bottom:5px">除去食事法（エリミネーションダイエット）</div>
-    <div class="muted" style="margin-bottom:14px">腸内環境を完全リセットし、自分に合わない食材を特定するための科学的アプローチ。IBS・食物不耐性・原因不明の消化器症状に悩む人に特に効果的です。</div>
+    <div class="h3" style="margin-bottom:5px">除去食を試す（お腹の症状が続く人向け）</div>
+    <div class="muted" style="margin-bottom:14px">自分に合わない食品を見つける方法です。過敏性腸症候群では、低FODMAP食でふだんの食事より「改善しない人」が約3割減りました（13試験・944人）。症状のない人には勧めません。血便や体重減少がある人は、先に受診してください。</div>
     <div class="grid3" style="margin-bottom:14px;gap:8px">
       <div class="card-sm" style="text-align:center;padding:14px">
         <div style="font-size:22px;margin-bottom:6px">①</div>
         <div style="font-size:12px;font-weight:700;margin-bottom:4px">除外フェーズ</div>
-        <div style="font-size:11px;color:var(--text2)">2〜4週間、疑わしい食品を完全除外。腸内環境をリセット。</div>
+        <div style="font-size:11px;color:var(--text2)">2〜4週間、高FODMAP食品だけを減らす。肉・魚・卵は抜かなくてよい。</div>
       </div>
       <div class="card-sm" style="text-align:center;padding:14px">
         <div style="font-size:22px;margin-bottom:6px">②</div>
         <div style="font-size:12px;font-weight:700;margin-bottom:4px">様子見フェーズ</div>
-        <div style="font-size:11px;color:var(--text2)">腹部膨満・ガス・下痢・肌・集中力・疲労感・エネルギーの改善を確認。</div>
+        <div style="font-size:11px;color:var(--text2)">張り・ガス・痛み・便の形を毎日記録。変化がなければ、ここでやめて元の食事に戻す。</div>
       </div>
       <div class="card-sm" style="text-align:center;padding:14px">
         <div style="font-size:22px;margin-bottom:6px">③</div>
         <div style="font-size:12px;font-weight:700;margin-bottom:4px">再導入フェーズ</div>
-        <div style="font-size:11px;color:var(--text2)">1つずつ3日間かけて食材を戻す。栄養価の高い優先順位の高い食材から開始。</div>
+        <div style="font-size:11px;color:var(--text2)">1種類ずつ3日かけて戻す。1日目は少量、2日目は半分、3日目はふだんの量。</div>
       </div>
     </div>
-    <div class="alert alert-warn" style="font-size:12px">重要：再導入フェーズでは「卵→魚→鶏肉→発酵食品→ナッツ→豆類→乳製品→グルテン」の順に1つずつ3日かけて戻す。症状が出た食品はさらに2〜4週間除外を継続。いきなり複数の食材を戻さないこと。</div>
+    <div class="alert alert-warn" style="font-size:12px">戻すときは糖の種類ごとに1つずつ試します。例：牛乳（乳糖）→ はちみつ（果糖）→ パン（小麦のフルクタン）→ 玉ねぎ（フルクタン）→ 豆（GOS）→ きのこ（ポリオール）。症状が出たら2〜3日休んでから次へ進みます。除外したままにすると食物繊維や栄養が偏るので、合うものは必ず元に戻してください。当番の日に新しい食品を試すのは避けます。</div>
   </div>
 
   <!-- まとめ4つの柱 -->
@@ -1207,20 +1241,20 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div class="h3" style="margin-bottom:14px">腸内環境改善の4つの柱（まとめ）</div>
     <div class="grid2" style="gap:8px">
       <div class="card-sm" style="border-left:3px solid var(--accent)">
-        <div style="font-size:12px;font-weight:700;margin-bottom:5px">① 入れる前に壊すものを止める</div>
-        <div style="font-size:12px;color:var(--text2)">超加工食品・乳化剤・人工甘味料・アルコールなど、腸を壊す食品を徹底的に排除することが最優先。</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:5px">① まず減らす</div>
+        <div style="font-size:12px;color:var(--text2)">超加工食品とアルコールを減らす。乳化剤と人工甘味料は、とりすぎない程度でよい。</div>
       </div>
       <div class="card-sm" style="border-left:3px solid var(--accent2)">
-        <div style="font-size:12px;font-weight:700;margin-bottom:5px">② 先に育てて、後から入れる</div>
-        <div style="font-size:12px;color:var(--text2)">プレバイオティクスで善玉菌が育つ環境を整えてから、プロバイオティクスで菌を補充。<strong>順序が重要。</strong></div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:5px">② 食物繊維を増やす</div>
+        <div style="font-size:12px;color:var(--text2)">大麦・オートミール・豆・海藻・野菜を、1〜2週間かけて少しずつ増やす。</div>
       </div>
       <div class="card-sm" style="border-left:3px solid var(--accent4)">
-        <div style="font-size:12px;font-weight:700;margin-bottom:5px">③ 多様性を作る</div>
-        <div style="font-size:12px;color:var(--text2)">食材と発酵食品のバリエーションを増やし、腸内細菌の多様性を高める。<strong>週30種類以上の植物性食品が理想。</strong></div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:5px">③ 発酵食品と種類を増やす</div>
+        <div style="font-size:12px;color:var(--text2)">発酵食品を毎日1品。植物性食品は、いまより数種類多く。</div>
       </div>
       <div class="card-sm" style="border-left:3px solid var(--accent5)">
-        <div style="font-size:12px;font-weight:700;margin-bottom:5px">④ 神経を整える</div>
-        <div style="font-size:12px;color:var(--text2)">睡眠とストレス管理は食事と同レベルで重要。脳腸相関を理解し、心身両面からアプローチ。</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:5px">④ 休む</div>
+        <div style="font-size:12px;color:var(--text2)">睡眠と、緊張をほどく時間を確保する。</div>
       </div>
     </div>
   </div>
@@ -1230,8 +1264,8 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div class="card-header-bar amber"></div>
     <div class="h3" style="margin-bottom:14px">24時間シフト勤務と腸内環境</div>
     <div class="grid2">
-      <div class="card-sm"><div style="font-size:12px;font-weight:700;color:var(--accent3);margin-bottom:8px">不規則シフト勤務の影響</div><div class="muted">24時間勤務は概日リズムを乱し、腸内フローラのバランスを崩します。睡眠が6時間未満の状態が続くと腸内細菌の多様性が低下することが研究で示されています。</div></div>
-      <div class="card-sm"><div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">勤務明けの腸回復プロトコル</div><div class="muted">①水500mL（起床直後）→ ②白湯 or 味噌汁（低FODMAP）→ ③消化しやすい食事（白米・卵・豆腐）→ ④プロバイオティクスサプリ。48時間以内に睡眠7時間確保で腸内フローラが回復します。</div></div>
+      <div class="card-sm"><div style="font-size:12px;font-weight:700;color:var(--accent3);margin-bottom:8px">不規則シフト勤務の影響</div><div class="muted">食事と睡眠の時刻がずれるため、便通が乱れやすくなります。寝不足で腸内細菌の多様性が下がる結果は動物実験では出ていますが、人の研究では差がはっきりしていません。</div></div>
+      <div class="card-sm"><div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">勤務明けの食べ方</div><div class="muted">水分をとる → 消化しやすい食事（ご飯・卵・豆腐・味噌汁）を軽めに → 仮眠。次の夜は7時間以上の睡眠を優先します。</div></div>
     </div>
   </div>
 </div>
@@ -1344,7 +1378,7 @@ input[type=range]:focus{border:none;box-shadow:none}
         <tr><td>ビタミンC</td><td>1g/日以上の常用は避ける（上限2,000mg）</td><td>マルチビタミン・ビタミンC単体</td></tr>
       </tbody>
     </table>
-    <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6">B6でしびれが出たら中止して受診し、飲んでいるサプリを医師に伝える。亜鉛は40mg以上を続けると銅欠乏のおそれ。出典：EFSA 2023（B6）／日本人の食事摂取基準2025／EFSA 2015（カフェイン） <span onclick="openEvidence('上限')" style="color:var(--accent2);cursor:pointer">詳細</span></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6">B6でしびれが出たら中止して受診し、飲んでいるサプリを医師に伝える。亜鉛は1日50mg以上を数週間続けると銅の吸収を妨げるおそれがある（銅の指標が下がった試験は50mgを6週間）。出典：EFSA 2023（B6）／日本人の食事摂取基準2025／EFSA 2015（カフェイン）／厚労省eJIM（亜鉛） <span onclick="openEvidence('上限')" style="color:var(--accent2);cursor:pointer">詳細</span></div>
   </div>
 
   <!-- 摂取を慎重に検討すべき成分 -->
@@ -1514,17 +1548,29 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div class="h3" style="margin-bottom:5px">週平均体重モニター</div>
     <div class="muted" style="font-size:12px;margin-bottom:16px">毎朝同じ条件（起床後・トイレ後・軽装）で計測した体重の週平均を比較します。1日の変動より<strong>週トレンド</strong>が本当の進捗です。</div>
     <div class="grid4" style="margin-bottom:16px">
-      <div class="metric"><div class="metric-label">今週平均</div><div class="metric-val" id="wa-this-week">—</div><div class="metric-sub">kg</div></div>
-      <div class="metric"><div class="metric-label">先週平均</div><div class="metric-val" id="wa-last-week">—</div><div class="metric-sub">kg</div></div>
-      <div class="metric"><div class="metric-label">週間変化</div><div class="metric-val" id="wa-change">—</div><div class="metric-sub">kg</div></div>
+      <div class="metric"><div class="metric-label">直近の週平均</div><div class="metric-val" id="wa-this-week">—</div><div class="metric-sub" id="wa-this-sub">kg</div></div>
+      <div class="metric"><div class="metric-label">その前の週平均</div><div class="metric-val" id="wa-last-week">—</div><div class="metric-sub" id="wa-last-sub">kg</div></div>
+      <div class="metric"><div class="metric-label">変化</div><div class="metric-val" id="wa-change">—</div><div class="metric-sub" id="wa-change-sub">kg</div></div>
       <div class="metric"><div class="metric-label">判定</div><div id="wa-pattern" style="padding:8px 0;text-align:center"></div></div>
     </div>
     <div id="wa-advice" class="alert"></div>
-    <div id="wa-action" style="font-size:13px;color:var(--text2);margin-top:6px"></div>
+    <div id="wa-action" style="font-size:13px;color:var(--text2);margin-top:6px;line-height:1.7"></div>
     <div class="divider"></div>
     <div style="font-size:12px;color:var(--text2);line-height:1.7">
-      <strong style="color:var(--text)">重要：</strong>最初の1〜2週間の体重減少は主に水分・グリコーゲンの減少であり脂肪ではありません。初期の急減が落ち着いてから初めて本当の進捗を評価できます。停滞に見える3日間の同数値は「停滞期」ではなく、初期水分減少が終わり本来の脂肪減少ペースになっているサインです。
+      最初の1〜2週間は水分が抜けて大きく減ります。1〜3日の横ばいは停滞ではありません。判定は3週目から、2週続けて同じ傾向が出たときに食事や運動を動かします。
     </div>
+    <button class="btn btn-sm" style="margin-top:10px" onclick="showPage('evidence');tocJump('anc-stall')">減量が止まったときの進め方</button>
+    <div class="divider"></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px">今週の体調チェック</div>
+    <div class="muted" style="font-size:12px;line-height:1.6;margin-bottom:8px">週1回つけます。先週と比べて当てはまるものを選んでください。腹囲はへその高さで測ります。この端末の中だけに保存されます。</div>
+    <div id="weekly-check">
+      <label class="wc-row"><input type="checkbox" id="wc-sleep" onchange="saveWeeklyCheck()">睡眠の質が落ちた</label>
+      <label class="wc-row"><input type="checkbox" id="wc-perf" onchange="saveWeeklyCheck()">トレーニングの重量や回数が落ちた</label>
+      <label class="wc-row"><input type="checkbox" id="wc-libido" onchange="saveWeeklyCheck()">性欲が落ちた</label>
+      <label class="wc-row" for="wc-waist">腹囲（任意）<input type="number" id="wc-waist" min="50" max="160" step="0.1" inputmode="decimal" placeholder="例 82.0" onchange="saveWeeklyCheck()" style="max-width:96px;margin-left:auto;text-align:right">cm</label>
+    </div>
+    <div id="wc-waist-diff" class="muted" style="font-size:12px;margin-top:4px"></div>
+    <div id="wc-advice" style="margin-top:8px"></div>
   </div>
 
 
@@ -1535,8 +1581,8 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div class="row-between" style="margin-bottom:14px"><div class="h3">ミニカット判定 & バルクサイクル</div><div id="mc-status-badge"></div></div>
     <div class="grid3" style="margin-bottom:14px">
       <div class="metric"><div class="metric-label">体脂肪率</div><div class="row" style="justify-content:center;gap:4px;margin-top:6px"><input type="number" id="mc-bf" placeholder="15" min="3" max="40" step="0.1" style="max-width:75px;text-align:center" oninput="updateMiniCut()"><span class="muted">%</span></div></div>
-      <div class="metric"><div class="metric-label">ピーク時kcal</div><div class="metric-val" id="mc-peak-cal">—</div><div class="metric-sub">kcal</div></div>
-      <div class="metric"><div class="metric-label">推奨カットkcal</div><div class="metric-val" id="mc-cut-cal">—</div><div class="metric-sub">kcal</div></div>
+      <div class="metric"><div class="metric-label">維持カロリー</div><div class="metric-val" id="mc-peak-cal">—</div><div class="metric-sub">kcal</div></div>
+      <div class="metric"><div class="metric-label">減量中の目安</div><div class="metric-val" id="mc-cut-cal">—</div><div class="metric-sub">kcal</div></div>
     </div>
     <div id="mc-advice"></div>
   </div>
@@ -1814,7 +1860,13 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div id="anc-reverse" class="card" style="margin-bottom:18px">
     <div class="card-header-bar"></div>
     <div class="h3" style="margin-bottom:4px">リバースダイエット管理</div>
-    <div class="muted" style="font-size:11px;margin-bottom:14px">Da Silva (2025) / Hall et al. (2012) / Dirlewanger et al. (2000) <span onclick="openEvidence('リバース')" style="color:var(--accent2);cursor:pointer"></span></div>
+    <div class="muted" style="font-size:11px;margin-bottom:10px">Da Silva (2025) / Hall (2008, 2012)</div>
+    <div class="card-sm" style="padding:12px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.8">
+      減量が終わったら、維持カロリーまで戻します。戻し方は2通りです。<br>
+      <strong style="color:var(--text)">食事だけで戻す</strong>：有酸素と歩数はそのままで、赤字のぶん（例：500kcal）を食事に足す<br>
+      <strong style="color:var(--text)">有酸素も減らす</strong>：有酸素を半分にして、残り（例：350kcal）を食事に足す<br>
+      足すのは主に炭水化物、脂質は+10gまで、たんぱく質は変えません。歩数・有酸素・食事を同じ週に全部変えると、何で体重が動いたのかわからなくなります。
+    </div>
 
     <!-- STEP1: メンテナンスkcal逆算 -->
     <div style="background:var(--bg3);border-radius:var(--rs);padding:14px;margin-bottom:12px">
@@ -1850,7 +1902,7 @@ input[type=range]:focus{border:none;box-shadow:none}
           </div>
         </div>
         <div id="rv-macro-suggest" style="background:var(--bg2);border-radius:var(--rs);padding:10px;margin-bottom:8px"></div>
-        <div style="font-size:10px;color:var(--text3)">※ 誤差±10%あり。代謝適応・水分・グリコーゲン変動を含まない推定値 (Hall et al. 2012)</div>
+        <div style="font-size:10px;color:var(--text3)">※ 誤差±10%あり。体脂肪1kg≒7,500kcalで計算。水分の変化は含みません（Hall 2008, 2012）</div>
       </div>
     </div>
 
@@ -1894,7 +1946,7 @@ input[type=range]:focus{border:none;box-shadow:none}
       <button class="btn btn-accent" onclick="calcReverseAdjust()" style="width:100%;margin-bottom:10px">調整カロリーを計算</button>
       <div id="rv-adjust-result" style="display:none"></div>
       <div style="font-size:10px;color:var(--text3);margin-top:6px">
-        ※ 段階的極小増量（週+50kcal）の優位性は否定されつつある。速やかにメンテナンスへ移行し体重変化で調整する戦略が有効 (Da Silva et al. 2025)
+        ※ 5%減量した49人を、毎週少しずつ増やす群・すぐ維持カロリーに戻す群・自由に食べる群に分けた15週間の試験で、体重の戻り方に差はありませんでした（学会発表の予備データ、Da Silva 2025）。少しずつ戻すことにこだわらず、体重を見て調整します。
       </div>
     </div>
   </div>
@@ -1915,77 +1967,132 @@ input[type=range]:focus{border:none;box-shadow:none}
   <!-- 減量カロリー設定 -->
   <div class="card card-accent" style="margin-bottom:18px">
     <div id="anc-calorie" class="card-header-bar"></div>
-    <div class="h3" style="margin-bottom:5px">減量カロリー設定（SGIR式）</div>
-    <div class="muted" style="font-size:12px;margin-bottom:16px">体重ベースの簡易計算。体脂肪が多い人ほど係数が低くなる（体内に貯蔵エネルギーが多いため少ない摂取カロリーでも身体機能を維持できる）。</div>
-    <div class="grid2" style="margin-bottom:16px;gap:10px">
+    <div class="h3" style="margin-bottom:5px">減量カロリーの決め方</div>
+    <div class="muted" style="font-size:12px;line-height:1.7;margin-bottom:14px"><strong>維持カロリーから300〜500kcal引く</strong>のが基本です。赤字が1日500kcalを超えると、筋トレをしていても筋肉が増えにくくなります。体脂肪が多い人は750kcalまで、減るペースは週に体重の1%までにします。</div>
+    <div class="grid2" style="margin-bottom:14px;gap:10px">
       <div>
-        <div class="label" style="margin-bottom:8px">男性の目標カロリー係数</div>
-        <table style="font-size:12px">
-          <thead><tr><th>体重</th><th>係数</th><th>目安カロリー例</th></tr></thead>
+        <div class="label" style="margin-bottom:8px">維持カロリーがわからないとき（男性）</div>
+        <div class="tbl-scroll"><table style="font-size:12px">
+          <thead><tr><th>体重</th><th>係数</th><th>1日の目安</th></tr></thead>
           <tbody>
-            <tr><td>70kg</td><td class="mono">×25〜30</td><td class="muted">1,750〜2,100kcal</td></tr>
-            <tr><td>80kg</td><td class="mono">×22〜28</td><td class="muted">1,760〜2,240kcal</td></tr>
-            <tr><td>90kg</td><td class="mono">×19〜23</td><td class="muted">1,710〜2,070kcal</td></tr>
-            <tr><td>100kg</td><td class="mono">×17〜20</td><td class="muted">1,700〜2,000kcal</td></tr>
+            <tr><td>70kg</td><td class="mono">×25〜30</td><td>1,750〜2,100kcal</td></tr>
+            <tr><td>80kg</td><td class="mono">×22〜28</td><td>1,760〜2,240kcal</td></tr>
+            <tr><td>90kg</td><td class="mono">×19〜23</td><td>1,710〜2,070kcal</td></tr>
+            <tr><td>100kg</td><td class="mono">×17〜20</td><td>1,700〜2,000kcal</td></tr>
           </tbody>
-        </table>
+        </table></div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.7;margin-top:6px">SGIRの簡易表です。活動量の多い消防士には低すぎることがあるので、TDEE計算の結果を優先してください。</div>
       </div>
       <div>
-        <div class="label" style="margin-bottom:8px">マクロ設定の順序（重要）</div>
-        <div class="card-sm" style="padding:12px;border-color:rgba(255,69,96,0.2)">
-          <div style="font-size:12px;line-height:1.9;color:var(--text2)">
-            <strong style="color:var(--text)">① タンパク質を先に決める</strong>（身長基準）<br>
-            男性：身長(cm) - 10 〜 身長(cm) が最低摂取量(g)<br>
-            女性：男性の約2/3が目安<br><br>
-            <strong style="color:var(--text)">② 脂質を決める</strong>（身長基準）<br>
-            男性：身長(cm) ÷ 3 程度(g) が最低量<br><br>
-            <strong style="color:var(--text)">③ 炭水化物で残りカロリーを埋める</strong><br>
-            (総カロリー - P×4 - F×9) ÷ 4 = 炭水化物(g)
-          </div>
-        </div>
+        <div class="label" style="margin-bottom:8px">決める順番</div>
+        <ol class="steps-ol">
+          <li><strong>たんぱく質</strong>：体重1kgあたり1.6〜2.2g。アプリの目標は2.0gです。体脂肪が多い人は目標体重で計算します</li>
+          <li><strong>脂質</strong>：体重1kgあたり0.7〜1.0g（身長÷3gでもほぼ同じ）</li>
+          <li><strong>炭水化物</strong>：残りのカロリー ÷ 4。トレーニングと当番の前後に多めに配分します</li>
+        </ol>
       </div>
     </div>
     <div class="alert alert-info" style="font-size:12px">
-      週7日間の<strong>平均摂取カロリー</strong>が目標値に合っていれば十分です。平日は少なめ・週末は少し多めという戦略も有効。毎日完全に同じカロリーでなくてもOK。
+      目標に合わせるのは1日ごとでなく、週7日の平均です。当番の日は多め、非番の日は少なめでもかまいません。
     </div>
+  </div>
+
+  <!-- 減量が止まったとき -->
+  <div class="card card-blue" style="margin-bottom:18px">
+    <div id="anc-stall" class="card-header-bar blue"></div>
+    <div class="h3" style="margin-bottom:5px">減量が止まったときの進め方</div>
+    <div class="muted" style="font-size:12px;line-height:1.7;margin-bottom:14px">体重が減ると体が使うカロリーも減り、無意識の動きも少なくなります。塩分・炭水化物・寝不足でたまる水分が、脂肪の減少を隠していることもあります。</div>
+    <ol class="steps-ol">
+      <li><strong>測り方をそろえる</strong>：起床後、トイレのあと、同じ服装で。1日の増減は見ず、週の平均どうしを比べます</li>
+      <li><strong>3週目から、2週続けて判断する</strong>：最初の2週は水分の影響が大きく、1〜3日の横ばいは停滞ではありません</li>
+      <li><strong>記録と睡眠を先に見直す</strong>：食べた量の書き漏れ、飲み物、週末の差、睡眠時間を確かめます</li>
+      <li><strong>一度に動かすのは200〜300kcalまで</strong>：下のどちらかを選びます
+        <div style="margin-top:4px">・食事を150kcal減らし、ゾーン2の有酸素を15〜20分足す<br>・食事を100kcal減らし、有酸素を10分と、歩数を1日2,000歩足す</div></li>
+      <li><strong>変えたら2週間待つ</strong>：食事・有酸素・歩数を毎週動かすと、何が効いたのかわからなくなります</li>
+    </ol>
+    <div class="alert alert-warn" style="font-size:12px;margin-top:12px">睡眠の質・トレーニングの成績・性欲のうち2つ以上が落ちているときは、さらに減らさず、維持カロリーで1〜2週間休みます。分析レポートの「今週の体調チェック」で記録できます。</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7">代謝を上げるためのチートデイは不要です。「代謝が壊れて減らなくなる」という考えにも根拠はありません。停滞は、その体重を保つ練習と考えて休んでもかまいません。</div>
+  </div>
+
+  <!-- 90日間の減量プラン -->
+  <div class="card card-green" style="margin-bottom:18px">
+    <div id="anc-90days" class="card-header-bar green"></div>
+    <div class="h3" style="margin-bottom:5px">90日間の減量プラン</div>
+    <div class="muted" style="font-size:12px;line-height:1.7;margin-bottom:12px">SGIRの資料にある5つの習慣を、研究と照らし合わせて消防士向けに直したものです。</div>
+    <div style="margin-bottom:14px">
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.7">
+        <div><strong>歩く</strong>　今の歩数に2,000歩足す。目標は8,000〜10,000歩</div>
+        <div style="font-size:12px;color:var(--text2)">資料では1万歩。60歳未満では、死亡リスクの下がり方が8,000〜10,000歩で頭打ちになる</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.7">
+        <div><strong>筋トレ</strong>　週2回以上、毎回全身を鍛える</div>
+        <div style="font-size:12px;color:var(--text2)">筋トレと十分なたんぱく質は、減量中の筋肉を守る条件</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.7">
+        <div><strong>食事</strong>　維持カロリーから300〜500kcal引く</div>
+        <div style="font-size:12px;color:var(--text2)">資料では400〜800kcal。500kcalを超えると筋肉が増えにくい</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.7">
+        <div><strong>ゾーン2の有酸素</strong>　週3回、各20〜40分。当番明けは休むか散歩にする</div>
+        <div style="font-size:12px;color:var(--text2)">筋肥大や最大筋力の邪魔にはならない。筋トレと3時間以上空けると、瞬発力への影響もほぼない</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.7">
+        <div><strong>睡眠</strong>　7時間以上。当番明けは仮眠で補う</div>
+        <div style="font-size:12px;color:var(--text2)">5.5時間に減らした10人の試験では、減った体重のうち脂肪の割合が半分以下になった</div>
+      </div>
+    </div>
+    <div class="grid3" style="gap:8px;margin-bottom:12px">
+      <div class="card-sm" style="padding:12px"><div style="font-size:12px;font-weight:700;margin-bottom:4px">1〜2週目</div><div style="font-size:12px;color:var(--text2);line-height:1.7">記録と体重測定に慣れる。水分が抜けて大きく減っても、ペースには数えない</div></div>
+      <div class="card-sm" style="padding:12px"><div style="font-size:12px;font-weight:700;margin-bottom:4px">3〜11週目</div><div style="font-size:12px;color:var(--text2);line-height:1.7">週に体重の0.5〜1%を目安に減らす。2週続けて止まったら調整する</div></div>
+      <div class="card-sm" style="padding:12px"><div style="font-size:12px;font-weight:700;margin-bottom:4px">12〜13週目</div><div style="font-size:12px;color:var(--text2);line-height:1.7">維持カロリーに戻し、体重を保つ練習をする。1kg前後の戻りは水分なので慌てない</div></div>
+    </div>
+    <div class="alert alert-warn" style="font-size:12px;margin-bottom:0">運動の習慣がない人は、5つを同時に始めず1つずつ足してください。持病や服薬のある人、摂食障害の経験がある人、妊娠中・授乳中の人は、始める前に医師に相談を。</div>
   </div>
 
   <!-- アルコールの影響 -->
   <div class="card card-accent" style="margin-bottom:18px">
     <div id="anc-alcohol" class="card-header-bar"></div>
-    <div class="h3" style="margin-bottom:5px">アルコールと体脂肪減少</div>
-    <div class="muted" style="font-size:12px;margin-bottom:14px">減量目的ならアルコールのメリットはゼロ、むしろマイナスです（研究による事実）。</div>
+    <div class="h3" style="margin-bottom:5px">アルコールと体脂肪</div>
+    <div class="muted" style="font-size:12px;margin-bottom:14px">減量中に飲む利点はありません。影響は量で決まるので、飲むなら量と曜日を先に決めておきます。</div>
     <div class="grid3" style="margin-bottom:14px;gap:8px">
       <div class="card-sm" style="border-color:rgba(255,69,96,0.3);text-align:center;padding:14px">
         <div style="font-size:28px;font-weight:700;color:var(--accent);font-family:var(--font-mono)">36%</div>
-        <div style="font-size:11px;color:var(--text2);margin-top:4px">脂肪酸化量の最大減少量。飲酒中、体は脂肪燃焼をやめてアルコール処理を優先する（NEJM, Jequier 1992）</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:4px">1日96g（ビール500mLで約5本）のアルコールを足したとき、24時間の脂肪の燃焼が減った割合。男性8人の試験（Suter 1992）</div>
       </div>
       <div class="card-sm" style="border-color:rgba(255,69,96,0.3);text-align:center;padding:14px">
         <div style="font-size:28px;font-weight:700;color:var(--accent);font-family:var(--font-mono)">7kcal</div>
-        <div style="font-size:11px;color:var(--text2);margin-top:4px">アルコール1gあたりのカロリー。タンパク質・炭水化物の4kcalより高く、栄養価はゼロ</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:4px">アルコール1gのカロリー。ビール500mLは約200kcal。飲んだぶんは週の平均に入れて数える</div>
       </div>
       <div class="card-sm" style="border-color:rgba(255,69,96,0.3);text-align:center;padding:14px">
-        <div style="font-size:28px;font-weight:700;color:var(--accent);font-family:var(--font-mono)">REM↓</div>
-        <div style="font-size:11px;color:var(--text2);margin-top:4px">飲酒後は深い回復睡眠（REM睡眠）が抑制→翌日の食欲ホルモン増加→カロリーコントロール困難（Sleep Medicine Reviews, 2025）</div>
+        <div style="font-size:28px;font-weight:700;color:var(--accent);font-family:var(--font-mono)">2杯</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-top:4px">この程度でもレム睡眠が減る。寝つきが早まるのは大量に飲んだときだけ（27研究、Gardiner 2025）</div>
       </div>
     </div>
-    <div class="alert alert-danger" style="font-size:12px">アルコールは「カロリーを加えるだけでなく、脂肪燃焼を止め・睡眠を壊し・ホルモンを乱す」という3重のダメージがあります。飲む場合はその影響を十分に理解した上で選択してください。テストステロン産生も直接抑制されます。</div>
+    <div class="alert alert-danger" style="font-size:12px"><strong>少量で顔が赤くなる人は、飲まないのが安全です。</strong>アルコールの分解でできるアセトアルデヒドがたまりやすい体質で、食道がんのリスクが高いとわかっています（約3倍とするまとめがある）。飲み慣れて赤くならなくなっても、体質は変わりません。</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7">当番や訓練の前日は飲まないでください。テストステロンへの影響は、17件の観察研究をまとめても差がはっきりしませんでした。</div>
   </div>
 
   <!-- バルクサイクル基準（ミニカット判定カードから分離） -->
   <div class="card" style="margin-bottom:18px">
     <div class="card-header-bar amber"></div>
-    <div id="anc-bulk" class="h3" style="margin-bottom:10px;font-size:13px">バルクサイクル基準</div>
-    <table style="font-size:12px">
-      <thead><tr><th>体脂肪率</th><th>フェーズ</th><th>期間目安</th><th>カロリー調整</th></tr></thead>
+    <div id="anc-bulk" class="h3" style="margin-bottom:5px">増量とミニカット</div>
+    <div class="muted" style="font-size:12px;line-height:1.7;margin-bottom:12px">増量は週に体重の0.25〜0.5%まで（70kgなら週0.2〜0.35kg、月1〜1.5kg）。経験の長い人は下限寄りにします。17人の試験では、速く増やした群ほど皮下脂肪がつき、筋肉の上乗せはわずかでした。</div>
+    <div class="tbl-scroll"><table class="tbl-text" style="font-size:12px">
+      <thead><tr><th style="white-space:nowrap">体脂肪率</th><th>方針と期間</th><th style="white-space:nowrap">維持との差</th></tr></thead>
       <tbody>
-        <tr><td>8〜12%</td><td><span class="badge badge-green">バルク最適</span></td><td>制限なし</td><td>TDEE+100〜300</td></tr>
-        <tr><td>12〜15%</td><td><span class="badge badge-blue">バルク継続</span></td><td>注意しながら継続</td><td>TDEE+100〜200</td></tr>
-        <tr><td>15〜18%</td><td><span class="badge badge-amber">ミニカット推奨</span></td><td>4〜6週間</td><td>ピーク比-1000〜-1500</td></tr>
-        <tr><td>18〜20%</td><td><span class="badge badge-amber">ミニカット必須</span></td><td>6〜8週間</td><td>ピーク比-1200〜-1800</td></tr>
-        <tr><td>20%超</td><td><span class="badge badge-red">本格減量</span></td><td>10週間以上</td><td>計画的ダイエット</td></tr>
+        <tr><td>12%未満</td><td><strong>増量向き</strong></td><td>+100〜300kcal</td></tr>
+        <tr><td style="white-space:nowrap">12〜15%</td><td><strong>増量を続けてよい</strong></td><td>+100〜200kcal</td></tr>
+        <tr><td style="white-space:nowrap">15〜18%</td><td><strong>ミニカットを検討</strong><br>4〜6週間</td><td>−300〜500kcal</td></tr>
+        <tr><td style="white-space:nowrap">18〜20%</td><td><strong>減量を優先</strong><br>6〜8週間</td><td>−500〜750kcal</td></tr>
+        <tr><td>20%超</td><td><strong>減量</strong><br>10週間以上</td><td>−500〜750kcal</td></tr>
       </tbody>
-    </table>
+    </table></div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.8;margin-top:12px">
+      ・2週続けて増えないときは150〜300kcal足し、増えすぎなら同じだけ引く<br>
+      ・トレーニングの1〜2時間前に、体重1kgあたり炭水化物1gとたんぱく質0.4〜0.5gを目安に食べる<br>
+      ・休みの日は炭水化物を1〜3割減らしてよい。たんぱく質は減らさない
+    </div>
+    <div style="font-size:11px;color:var(--text3);line-height:1.7;margin-top:10px">体脂肪率の区切りは運用の目安です。増量を始める体脂肪率を比べた試験は見つかっていません。家庭用の体組成計は数%ずれるので、同じ機器の変化を見てください。</div>
   </div>
 
   <!-- 有酸素運動の位置づけ -->
@@ -2000,25 +2107,25 @@ input[type=range]:focus{border:none;box-shadow:none}
       </div>
       <div class="card-sm" style="border-color:rgba(255,69,96,0.3)">
         <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">有酸素の注意点</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.7">量と強度によっては筋トレパフォーマンスを低下させる<br>筋肉も落ちる可能性がある<br>いくらやっても食べすぎればゼロ</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7">量が多すぎると疲労がたまる<br>筋トレと続けて行うと、瞬発的な筋力が伸びにくい<br>食べた量が上回れば体脂肪は減らない</div>
       </div>
     </div>
     <div class="label" style="margin-bottom:8px">カロリー収支を広げる際のバランス調整（NG vs 理想）</div>
     <div class="grid3" style="gap:8px;margin-bottom:12px">
       <div class="card-sm" style="padding:12px;border-color:rgba(255,69,96,0.2)">
         <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:4px">NG: 食事だけで削る</div>
-        <div style="font-size:11px;color:var(--text2)">食事量が極端に少なくなり継続困難。代謝が低下しリバウンドリスク上昇。</div>
+        <div style="font-size:11px;color:var(--text2)">食事量が少なくなりすぎて続けにくい。たんぱく質や鉄なども不足しやすい。</div>
       </div>
       <div class="card-sm" style="padding:12px;border-color:rgba(255,69,96,0.2)">
         <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:4px">NG: 有酸素だけで増やす</div>
-        <div style="font-size:11px;color:var(--text2)">疲労蓄積で筋トレパフォーマンスが低下。筋肉量の維持が困難になる。</div>
+        <div style="font-size:11px;color:var(--text2)">疲労がたまり、筋トレや当務の動きに響く。</div>
       </div>
       <div class="card-sm" style="padding:12px;border-color:rgba(34,197,94,0.3)">
         <div style="font-size:11px;font-weight:700;color:var(--accent4);margin-bottom:4px">理想: 両方バランス調整</div>
         <div style="font-size:11px;color:var(--text2)">食事から150kcal削減 ＋ ゾーン2有酸素20分（約150kcal消費）= 300kcal収支を確保</div>
       </div>
     </div>
-    <div class="label" style="margin-bottom:8px">有酸素で筋トレパフォーマンスへの影響を最小化する3原則</div>
+    <div class="label" style="margin-bottom:8px">筋トレと両立させる3つのコツ</div>
     <div class="grid3" style="gap:8px">
       <div class="card-sm" style="padding:12px">
         <div style="font-size:11px;font-weight:700;margin-bottom:4px">① マシン選び</div>
@@ -2026,11 +2133,11 @@ input[type=range]:focus{border:none;box-shadow:none}
       </div>
       <div class="card-sm" style="padding:12px">
         <div style="font-size:11px;font-weight:700;margin-bottom:4px">② 筋トレと時間を離す</div>
-        <div style="font-size:11px;color:var(--text2)">理想は「朝に有酸素・夜に筋トレ」で最低5〜6時間空ける。同日の場合は必ず筋トレ後に有酸素。</div>
+        <div style="font-size:11px;color:var(--text2)">同じ日に行うなら3時間以上空ける。43研究のまとめでは、有酸素を足しても筋肥大と最大筋力の伸びは変わらず、瞬発力の低下も3時間以上空ければほぼなかった。続けて行う日は筋トレを先に。</div>
       </div>
       <div class="card-sm" style="padding:12px">
         <div style="font-size:11px;font-weight:700;margin-bottom:4px">③ 1回60分以内</div>
-        <div style="font-size:11px;color:var(--text2)">低強度でも1時間超えると神経・筋疲労が大きくなる。必要なら「30分×2回」に分割する。</div>
+        <div style="font-size:11px;color:var(--text2)">低強度でも長いほど疲労が残る。もっと必要なら「30分×2回」に分ける。</div>
       </div>
     </div>
   </div>
@@ -2064,38 +2171,32 @@ input[type=range]:focus{border:none;box-shadow:none}
   <!-- ボリューム上限研究カード -->
   <div class="card card-purple" style="margin-bottom:18px">
     <div id="anc-sets" class="card-header-bar purple"></div>
-    <div class="row-between" style="margin-bottom:5px">
-      <div class="h3">週間セット数と筋肥大（収穫逓減モデル）</div>
-      <span class="badge badge-purple" style="font-size:10px">Pelland et al. 2025</span>
-    </div>
-    <div class="muted" style="font-size:12px;margin-bottom:14px">「週10〜12セットで打ち止め」説の根拠だったBarbalho et al. (2019) は2020年にデータ不正が指摘され、関連論文は著者自ら撤回。現在の正確なモデルは「収穫逓減（Diminishing Returns）」です。</div>
-    <div class="grid3" style="margin-bottom:14px;gap:8px">
-      <div class="card-sm" style="border-color:rgba(255,69,96,0.3);background:rgba(255,69,96,0.04);text-align:center;padding:14px">
-        <div style="font-size:16px;font-weight:500;color:var(--accent)">撤回済み</div>
-        <div style="font-size:11px;color:var(--text2);margin-top:4px">Barbalho (2019)「打ち止め」根拠論文</div>
-      </div>
-      <div class="card-sm" style="border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.04);text-align:center;padding:14px">
-        <div style="font-size:16px;font-weight:500;color:var(--accent4)">100%</div>
-        <div style="font-size:11px;color:var(--text2);margin-top:4px">ボリュームを増やすと筋肥大が増える確率（Pelland 2025, n=2058）</div>
-      </div>
-      <div class="card-sm" style="border-color:rgba(74,158,255,0.3);background:rgba(74,158,255,0.04);text-align:center;padding:14px">
-        <div style="font-size:16px;font-weight:500;color:var(--accent2)">80%+</div>
-        <div style="font-size:11px;color:var(--text2);margin-top:4px">週8セット以下でも全利益の80%以上を確保できる</div>
-      </div>
-    </div>
+    <div class="h3" style="margin-bottom:5px">週に何セット行えばよいか</div>
+    <div class="muted" style="font-size:12px;line-height:1.7;margin-bottom:14px">67研究・2,058人のまとめ（Pelland 2026）では、セット数を増やすほど筋肉は大きくなりますが、1セットあたりの効果はだんだん小さくなりました。「週10〜12セットで打ち止め」とした論文は、データの不正が指摘されて撤回されています。</div>
+    <div class="tbl-scroll"><table class="tbl-text" style="font-size:12px;margin-bottom:12px">
+      <thead><tr><th style="white-space:nowrap">週のセット数</th><th>1セットあたりの効率</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">4</td><td>効果が出はじめる最低ライン</td></tr>
+        <tr><td class="mono">5〜10</td><td><span class="badge badge-green">高い</span></td></tr>
+        <tr><td class="mono">11〜18</td><td><span class="badge badge-blue">中くらい</span></td></tr>
+        <tr><td class="mono">19〜29</td><td><span class="badge badge-amber">低い</span></td></tr>
+        <tr><td class="mono">30〜42</td><td><span class="badge badge-gray">とても低い</span></td></tr>
+        <tr><td class="mono">43以上</td><td class="muted">データが足りず不明</td></tr>
+      </tbody>
+    </table></div>
     <div class="grid2" style="gap:8px;margin-bottom:12px">
       <div class="card-sm">
-        <div style="font-size:11px;font-weight:700;color:var(--accent5);margin-bottom:6px">収穫逓減曲線の意味</div>
-        <div class="muted">「打ち止め」ではなく「対数関数的な逓減」が正解。最初の数セットが最大の利益をもたらし、セット数が増えるほど1セットあたりの追加効果は小さくなる。週3〜8セットは「最も急激に成長する」黄金領域を射抜いている。</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">時間がないとき</div>
+        <div class="muted" style="font-size:12px;line-height:1.7">部位ごとに週5〜10セットを確保できれば十分に効率的です。1回にまとめすぎず、2〜3日に分けると当番の週でもこなしやすくなります。</div>
       </div>
       <div class="card-sm">
-        <div style="font-size:11px;font-weight:700;color:var(--accent3);margin-bottom:6px">消防士への特別な意味</div>
-        <div class="muted">24時間勤務後の慢性睡眠不足は回復能力（MRV）を平常時の50%程度まで押し下げる。週20セット以上は過剰どころか有害。PEAK FORMの低ボリューム全身法設計は「現場パフォーマンスを守りながら筋肉を発達させる」科学的最適解。</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">寝不足のとき</div>
+        <div class="muted" style="font-size:12px;line-height:1.7">睡眠が足りない日は運動能力が平均で約7.5%落ち、一晩眠らないと筋肉の合成が約18%下がりました。当番明けはセット数を減らし、主な種目は非番や週休に回します。</div>
       </div>
     </div>
     <div style="padding:10px 12px;background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.2);border-radius:var(--rs)">
-      <div style="font-size:11px;font-weight:700;color:var(--accent5);margin-bottom:4px">コンパウンド種目の「間接ボリューム」（Henselmans / Krieger）</div>
-      <div style="font-size:12px;color:var(--text2);line-height:1.6">分数カウント理論：ベンチプレス1セット = 大胸筋1.0 + 三頭筋0.5 / ロウイング1セット = 広背筋1.0 + 二頭筋0.5。週3回のFull Body SplitでPush・Pull・Squatが各1種目含まれると、二頭・三頭などの小筋群には直接種目がなくとも週4.5〜6セット相当の実効刺激が入っている。これは初心者MEVを十分カバーする量。</div>
+      <div style="font-size:11px;font-weight:700;color:var(--accent5);margin-bottom:4px">補助的に使う筋肉は0.5セットと数える</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">ベンチプレス1セットは胸1.0＋三頭0.5、ローイング1セットは背中1.0＋二頭0.5と数えます。上の表もこの数え方です。週3回の全身法で押す・引く種目を3セットずつ行えば、腕の種目がなくても腕に週4.5セット入り、最低ラインを超えます。0.5という値は計算上の約束で、実測ではありません。</div>
     </div>
   </div>
 
@@ -2234,7 +2335,7 @@ input[type=range]:focus{border:none;box-shadow:none}
       <div class="card-header-bar amber"></div>
       <div class="h3" style="margin-bottom:12px">ACWR計算（負荷管理）</div>
       <div id="shift-acwr"></div>
-      <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.6">24h勤務 = 800 / 週休出勤 = 700 / 非番出勤 = 600 / 有酸素 = 200 / 非番 = 100 / 週休 = 0。ACWR 0.8〜1.3がスイートスポット（Firefighter Nation 2024）。</div>
+      <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.6">24h勤務 = 800 / 週休出勤 = 700 / 非番出勤 = 600 / 有酸素 = 200 / 非番 = 100 / 週休 = 0。ACWRは、最近1週間の負荷がふだんの何倍かを見る目安です。0.8〜1.3に収めればけがを防げるという根拠はないので、急に増やしていないかの確認に使ってください（Impellizzeri 2020）。</div>
     </div>
   </div>
   </div>
@@ -2892,7 +2993,7 @@ const EATING_OUT_DB={
 
 // ============================================================
 // 経験レベル別ボリューム閾値（収穫逓減モデル）
-// 根拠: Pelland et al. (2025) n=2058 / Israetel <span onclick="openEvidence('セット数')" style="color:var(--accent2);cursor:pointer"></span> et al. 2019
+// 根拠: Pelland et al. (2026) Sports Med, n=2058 / Israetel et al. (2019)
 // シフト補正: 24h勤務後はMRVを0.6倍（睡眠不足による回復能力低下）
 // ============================================================
 const VOLUME_LEVELS = {
@@ -3698,7 +3799,7 @@ const SUPPS={
      timing:'脂質を含む食事と一緒',
      effect:'カルシウムの吸収と骨の維持 / 日照不足の時期の不足予防',
      evidence:'Demay 2024 JCEM（Endocrine Society）/ 日本人の食事摂取基準2025 / Sowah 2017',
-     caution:'4,000IU（100µg）は日米欧で共通の耐容上限量。K2を足すかは任意で、ワルファリンを服用中の人は使わない。',
+     caution:'4,000IU（100µg）は日米欧で共通の耐容上限量。K2を足すかは任意。ワルファリンを服用中の人は使わない（MK-7は1日10µgでも効き目に影響した報告がある）。納豆・青汁・クロレラも避ける。',
      firefighter:'屋内・夜勤中心の生活では不足しうる（交代勤務者では血中20ng/mL未満が約8割という系統的レビューがある：Sowah 2017）。消防職員を対象にした大規模なデータはない。Endocrine Society 2024 は、健康な成人にルーチンの血液検査や目標値の設定を勧めていない。日本の目安量は9.0µg（360IU）で、日照があることを前提にした値。',
      foodAlt:'サケ・サンマ・イワシなどの魚と、きのこ類。夏は短時間の屋外活動でも皮膚で作られる。'},
     {id:'omega3',
@@ -3706,8 +3807,8 @@ const SUPPS={
      dose:'魚を週2回以上。サプリはEPA+DHAで250〜1,000mg/日',
      timing:'食事と一緒',
      effect:'心血管の健康維持 / 中性脂肪↓ / 魚の少ない食生活の補完',
-     evidence:'Gencer 2021 Circulation / EFSA 2012 / 日本人の食事摂取基準2025',
-     caution:'1g/日を超える量の試験で心房細動が増えた（主に中高年の高リスク者。1g超でHR約1.49）。1,000mg/日を超える量は医師と相談。動悸や脈の乱れがあれば中止して受診。抗凝固薬・抗血小板薬の服用中、手術前の人は医師に相談。「魚油1,000mg」は「EPA+DHA 1,000mg」ではないので成分表で確認する。',
+     evidence:'Gencer 2021 Circulation / Abuknesha 2026 / EFSA 2012 / 日本人の食事摂取基準2025',
+     caution:'1g/日を超える量の試験で心房細動が増えた（主に中高年の高リスク者。1g超でHR約1.49）。35試験をまとめ直した2026年の研究では、増加がはっきりしたのは高リスクの人が1,500mgを超えて飲んだ場合だけだった。1,000mg/日を超える量は医師と相談。動悸や脈の乱れがあれば中止して受診。抗凝固薬・抗血小板薬の服用中、手術前の人は医師に相談。「魚油1,000mg」は「EPA+DHA 1,000mg」ではないので成分表で確認する。',
      firefighter:'消防士は心血管イベントのリスクが高い職種。量が多いほど良いわけではないので、心房細動のリスクを避けて1g/日以内にとどめる。',
      foodAlt:'サバ・イワシ・サンマなどの青魚を週2〜3回食べていれば、サプリは不要なことが多い。'},
     {id:'electrolyte',
@@ -4985,7 +5086,7 @@ function renderInjuryRisk() {
       <div style="background:var(--bg3);border-radius:var(--rs);padding:8px">
         <div style="color:var(--text3);margin-bottom:3px">ACWR</div>
         <div style="font-family:var(--font-mono);font-weight:600;color:${r.acwr>=1.5?'var(--accent)':r.acwr>=1.3?'#f97316':'var(--accent4)'}">${r.acwr.toFixed(2)}</div>
-        <div style="font-size:9px;color:var(--text3)">安全域: 0.8〜1.3</div>
+        <div style="font-size:9px;color:var(--text3)">目安: 0.8〜1.3</div>
       </div>
       <div style="background:var(--bg3);border-radius:var(--rs);padding:8px">
         <div style="color:var(--text3);margin-bottom:3px">高負荷日（7日）</div>
@@ -5710,23 +5811,6 @@ function renderJointExerciseFlags() {
 }
 
 // ============================================================
-// ④ 年齢連動サプリ推奨の自動更新
-// ============================================================
-function getAgeAdjustedSupplements() {
-  const c = DB.get('cfg') || {};
-  const age = c.age || 28;
-
-  // 年代別優先度マッピング
-  const basePriority = ['creatine','vitaminD','omega3','magnesium','protein'];
-
-  // 40代以降: コラーゲン・骨密度系が上位に
-  if (age >= 50) return ['creatine','collagen','vitaminD','omega3','magnesium','protein','curcumin'];
-  if (age >= 40) return ['creatine','vitaminD','omega3','collagen','magnesium','protein','curcumin'];
-  if (age >= 35) return ['creatine','vitaminD','omega3','magnesium','protein','collagen'];
-  return basePriority;
-}
-
-// ============================================================
 // ⑤ 当番日専用栄養プロトコル
 // ============================================================
 function getDutyDayNutrition() {
@@ -5823,8 +5907,8 @@ function calcReverseDiet() {
   // マクロ提案: タンパク質変更なし・脂質+10g・炭水化物で残余埋める
   const c = DB.get('cfg') || {};
   const bw = c.tdeeweight || 70;
-  const targets = (typeof getAgeAdjustedTargets === 'function') ? getAgeAdjustedTargets() : {proteinPerKg: 2.0};
-  const protein = Math.round(bw * (targets.proteinPerKg || 2.0));
+  // 「変更なし」と表示するので、日々の栄養目標と同じ計算を使う
+  const protein = getMacros(maintenance, bw).protein;
   const proteinKcal = protein * 4;
   const currentFat = Math.round(dietKcal * 0.25 / 9);
   const newFat = currentFat + 10;
@@ -5866,12 +5950,12 @@ function judgeWeightChange() {
   if (diff <= 0) {
     html = `<div style="background:rgba(0,200,100,0.1);border:1px solid var(--green);border-radius:var(--rs);padding:10px">
       <div style="color:var(--green);font-weight:700;margin-bottom:4px">✓ 体重減少（${diff}kg）→ メンテナンスカロリー上昇のサイン</div>
-      <div style="font-size:11px;color:var(--text2)">現在の摂取カロリーを<strong>10%引き上げて</strong>新しいメンテナンスを確定してください。TEF・NEATの回復が代謝を押し上げています。</div>
+      <div style="font-size:11px;color:var(--text2)">現在の摂取カロリーを<strong>10%引き上げて</strong>新しいメンテナンスを確定してください。食事が増えて動きも戻り、維持カロリーが上がっています。</div>
     </div>`;
   } else if (diff <= 1.0) {
     html = `<div style="background:rgba(0,200,100,0.08);border:1px solid var(--green);border-radius:var(--rs);padding:10px">
       <div style="color:var(--green);font-weight:700;margin-bottom:4px">✓ 正常範囲（+${diff}kg）→ グリコーゲン・水分貯留</div>
-      <div style="font-size:11px;color:var(--text2)">炭水化物増量によるグリコーゲン超回復と結合水（1g×3g）による正常な増加です。体脂肪の蓄積ではありません。このまま継続観察してください。</div>
+      <div style="font-size:11px;color:var(--text2)">炭水化物が筋肉に戻り、水分も一緒に蓄えられた増加と考えられます。このまま1〜2週間続けて様子を見てください。</div>
       <div style="font-size:10px;color:var(--text3);margin-top:4px">根拠: Bone et al. (2016) グリコーゲン容量上限・水分貯留データ</div>
     </div>`;
   } else if (diff <= 1.5) {
@@ -5911,7 +5995,7 @@ function calcReverseAdjust() {
   } else if (trend === 'stable') {
     html = `<div style="background:rgba(0,200,100,0.08);border:1px solid var(--green);border-radius:var(--rs);padding:10px">
       <div style="color:var(--green);font-weight:700;margin-bottom:4px">✓ 現状維持 → ${currentKcal} kcal があなたのメンテナンス</div>
-      <div style="font-size:11px;color:var(--text2)">現在の ${currentKcal} kcal が実際のメンテナンスカロリーです。TEF・NEATが適応するまでさらに2〜4週間観察を続けてください。</div>
+      <div style="font-size:11px;color:var(--text2)">現在の ${currentKcal} kcal が実際のメンテナンスカロリーです。あと2〜4週間は同じ量を続けて確かめてください。</div>
     </div>`;
   } else {
     const adjusted = currentKcal - 200;
@@ -7763,7 +7847,7 @@ const CARDIO_TYPES={
 };
 const ZONE_HINTS={
   '1':'ゾーン1（〜60%）: アクティブリカバリー。筋肉痛の軽減・血流促進が目的。翌日の筋トレへの影響なし。',
-  '2':'ゾーン2（60〜70%）: 脂肪燃焼効率が最高・ミトコンドリア増加。クロストレーナー推奨。Pelland et al.が基本として推奨する強度。',
+  '2':'ゾーン2（60〜70%）: 会話ができる強さ。疲れが残りにくく、続けやすい。有酸素の基本にする。',
   '3':'ゾーン3（70〜80%）: 有酸素能力強化。週1〜2回まで。消防での持久力向上に有効。筋トレ後に配置すること。',
   '4':'ゾーン4（80〜90%）: 閾値トレーニング。週1回まで。筋トレと同日は避ける。翌日の筋トレパフォーマンスに影響が出やすい。',
   'hiit':'HIIT（90%以上）: 短時間で高い負荷。週1回まで。必ず筋トレとは別日に実施。神経疲労が48時間持続する点に注意。',
@@ -8526,7 +8610,7 @@ function renderShiftACWR(data){
   <div style="text-align:center;padding:10px 0">
     <div style="font-size:11px;color:var(--text3);margin-bottom:4px">ACWR（急性：慢性負荷比）</div>
     <div style="font-size:36px;font-weight:500;font-family:var(--font-mono);color:${color}">${acwr.toFixed(2)}</div>
-    <div style="font-size:12px;color:${color};margin-top:4px">${acwr>=0.8&&acwr<=1.3?'✓ スイートスポット':acwr<0.8?'低負荷ゾーン':'過負荷リスク'}</div>
+    <div style="font-size:12px;color:${color};margin-top:4px">${acwr>=0.8&&acwr<=1.3?'ふだんどおりの負荷':acwr<0.8?'ふだんより少ない':'ふだんより多い'}</div>
   </div>`;
 }
 function applyShiftPattern(){
@@ -8883,37 +8967,175 @@ function saveBfRecord() {
 }
 
 
-function updateWeeklyWeightPanel(){
-  const sleeps=DB.arr('sleeps').filter(s=>s.weight>0);
-  if(sleeps.length<2){const adv=document.getElementById('wa-advice');if(adv){adv.className='alert alert-info';adv.textContent='2週間以上の体重データが揃うと自動判定が始まります。'}return;}
-  const getWS=(ds)=>{const d=pdate(ds);const day=d.getDay();const mon=new Date(d);mon.setDate(d.getDate()-(day===0?6:day-1));return ymd(mon);};
-  const byWeek={};sleeps.forEach(s=>{const wk=getWS(s.date);if(!byWeek[wk])byWeek[wk]=[];byWeek[wk].push(s.weight)});
-  const weeks=Object.keys(byWeek).sort();if(weeks.length<2)return;
-  const thisW=weeks[weeks.length-1],lastW=weeks[weeks.length-2];
-  const ta=byWeek[thisW].reduce((a,b)=>a+b,0)/byWeek[thisW].length;
-  const la=byWeek[lastW].reduce((a,b)=>a+b,0)/byWeek[lastW].length;
-  const diff=ta-la;
-  const twEl=document.getElementById('wa-this-week');if(twEl)twEl.textContent=ta.toFixed(1);
-  const lwEl=document.getElementById('wa-last-week');if(lwEl)lwEl.textContent=la.toFixed(1);
-  const chEl=document.getElementById('wa-change');if(chEl)chEl.textContent=(diff>=0?'+':'')+diff.toFixed(2);
-  const mode=cfg().goalmode||'maintain';let pat,pc,adv,act;
-  if(mode!=='bulk'){if(diff>0.1){pat='増加';pc='badge-red';adv='体重が増加しています。カロリー収支を確認してください。';act='対策: 炭水化物50〜75g減 + 有酸素15〜20分追加'}else if(diff>-0.2){pat='停滞';pc='badge-amber';adv='体重変化なし。カロリー収支の調整が必要です。';act='対策: 全体カロリーの10〜15%削減（200〜300kcal）'}else if(Math.abs(diff)<=0.75){pat='理想的';pc='badge-green';adv=`週${Math.abs(diff).toFixed(2)}kg減。理想的なペースです。現状維持してください。`;act='現在の食事・運動内容を継続'}else{pat='速すぎ';pc='badge-amber';adv=`週${Math.abs(diff).toFixed(2)}kg減は速すぎます。筋肉量が失われるリスクがあります。`;act='対策: 100〜200kcal増やす、または有酸素を減らす'}}else{if(diff<-0.1){pat='減少';pc='badge-red';adv='体重が減っています。カロリーが不足しています。';act='対策: 150〜300kcal追加'}else if(diff<0.1){pat='停滞';pc='badge-amber';adv='ほぼ変化なし。増量を狙うなら調整が必要です。';act='対策: カロリーを5%増加'}else if(diff<=0.5){pat='理想的';pc='badge-green';adv=`週${diff.toFixed(2)}kg増。リーンバルクの理想ペースです。`;act='現在の内容を維持'}else{pat='増えすぎ';pc='badge-red';adv=`週${diff.toFixed(2)}kg増は多すぎます。`;act='対策: 100〜200kcal削減。ミニカットを検討'}}
-  const ptEl=document.getElementById('wa-pattern');if(ptEl)ptEl.innerHTML=`<span class="badge ${pc}">${pat}</span>`;
-  const adEl=document.getElementById('wa-advice');if(adEl){adEl.className=`alert ${pc==='badge-green'?'alert-success':pc==='badge-red'?'alert-danger':'alert-warn'}`;adEl.textContent=adv;}
-  const acEl=document.getElementById('wa-action');if(acEl)acEl.textContent=act;
+// ===== 週平均体重の判定 =====
+// 3日以上測った週だけを使い、週平均どうしの差を「体重の何%/週」で見る。
+// 週が飛んでいるときは間の週数で割る。
+// 減量の上限1%/週: Helms 2014、増量の0.5%/週: Iraki 2019。0.2%と±0.5%は、水分による
+// ばらつきを拾わないための運用上の区切り。
+const WEEK_MIN_DAYS = 3;
+
+function weeklyWeights(sleeps) {
+  const byWeek = {};
+  sleeps.filter(s => s.weight > 0).forEach(s => {
+    const wk = getWeekKey(s.date);
+    (byWeek[wk] = byWeek[wk] || {})[s.date] = Number(s.weight);
+  });
+  return Object.keys(byWeek).sort().map(wk => {
+    const v = Object.values(byWeek[wk]);
+    return { wk, n: v.length, avg: v.reduce((a, b) => a + b, 0) / v.length };
+  });
 }
 
-function updateMiniCut(){
-  const bf=parseFloat(document.getElementById('mc-bf')?.value)||null;const c=cfg();const peakCal=parseInt(c.tdee)||2800;
-  const peakEl=document.getElementById('mc-peak-cal'),cutEl=document.getElementById('mc-cut-cal'),stEl=document.getElementById('mc-status-badge'),advEl=document.getElementById('mc-advice');
-  if(peakEl)peakEl.textContent=peakCal;
-  if(!bf){if(cutEl)cutEl.textContent='—';if(stEl)stEl.innerHTML='<span class="badge badge-gray">体脂肪率を入力</span>';if(advEl)advEl.innerHTML='<div class="alert alert-info">体脂肪率を入力するとミニカット推奨カロリーが計算されます。</div>';return;}
-  let status,statusClass,cutCal,adv;
-  if(bf<12){status='バルク最適';statusClass='badge-green';cutCal='不要';adv=`体脂肪率${bf}%はバルクアップ開始の理想ゾーンです。TDEE+100〜300kcalのリーンバルクを開始してください。`}
-  else if(bf<=15){status='バルク継続OK';statusClass='badge-blue';cutCal='不要';adv=`体脂肪率${bf}%はバルク継続ゾーンです。15%を超えたらミニカット開始のサインです。`}
-  else if(bf<=18){status='ミニカット推奨';statusClass='badge-amber';cutCal=`${peakCal-1500}〜${peakCal-1000}`;adv=`体脂肪率${bf}%。ミニカット推奨ゾーン。4〜6週間・カロリー${cutCal}kcal。タンパク質2.0〜2.2g/kgを維持して筋肉を守ってください。`}
-  else{status='ミニカット必須';statusClass='badge-red';cutCal=`${peakCal-1800}〜${peakCal-1200}`;adv=`体脂肪率${bf}%。バルクアップを一旦中止。6〜8週間かけて10〜12%まで落としてからバルク再開してください。`}
-  if(cutEl)cutEl.textContent=cutCal;if(stEl)stEl.innerHTML=`<span class="badge ${statusClass}">${status}</span>`;if(advEl)advEl.innerHTML=`<div class="alert ${statusClass==='badge-green'?'alert-success':statusClass==='badge-blue'?'alert-info':'alert-warn'}">${adv}</div>`;
+function weightRate(a, b) {
+  const gap = Math.max(1, Math.round((pdate(b.wk) - pdate(a.wk)) / 6048e5));
+  return { diff: b.avg - a.avg, gap, pct: (b.avg - a.avg) / a.avg * 100 / gap };
+}
+
+function judgeWeightTrend(mode, rate, prevRate, flags) {
+  const pct = rate.pct;
+  const kg = Math.abs(rate.diff / rate.gap).toFixed(2);
+  const twice = f => prevRate !== null && f(prevRate.pct);
+  if (mode === 'cut') {
+    if (pct < -1) return { pat: '速い', cls: 'amber', adv: `週${kg}kg減（体重の${Math.abs(pct).toFixed(1)}%）。1%を超えると筋肉も減りやすくなります。`,
+      act: '減量を始めて2週間以内なら水分が抜けた分なので、そのままで大丈夫です。3週目以降なら、1日100〜200kcal増やすか、有酸素を減らしてください。' };
+    if (pct <= -0.2) return { pat: '順調', cls: 'green', adv: `週${kg}kg減（体重の${Math.abs(pct).toFixed(1)}%）。このまま続けてください。`,
+      act: flags >= 2 ? '体調チェックで2つ以上当てはまっています。食事をこれ以上減らさず、休養日を増やしてください。' : '食事も運動も変えなくて大丈夫です。' };
+    const up = pct > 0.2;
+    const pat = up ? '増加' : '横ばい';
+    if (!twice(p => p > -0.2)) return { pat, cls: 'blue', adv: up ? '前の週より増えました。1週だけでは、水分の影響と見分けられません。' : '前の週とほぼ同じです。1週だけでは停滞と判断しません。',
+      act: '今の食事と運動を続け、来週も同じなら調整します。' };
+    if (flags >= 2) return { pat, cls: 'amber', adv: '2週続けて減っていませんが、体調のサインが2つ以上出ています。',
+      act: 'ここで食事を減らさず、維持カロリーで1〜2週間休んでから再開してください。' };
+    return { pat, cls: 'amber', adv: up ? '2週続けて増えています。' : '2週続けて減っていません。',
+      act: 'まず食事の記録漏れと睡眠時間を確かめます。問題がなければ、食事を150kcal減らし、ゾーン2の有酸素を15〜20分足してください。変えたら2週間待ちます。' };
+  }
+  if (mode === 'bulk') {
+    if (pct > 0.5) return { pat: '速い', cls: 'amber', adv: `週${kg}kg増（体重の${pct.toFixed(1)}%）。0.5%を超えると体脂肪が増えやすくなります。`,
+      act: twice(p => p > 0.5) ? '2週続いているので、1日150〜300kcal減らしてください。' : '増量を始めたばかりなら水分の分です。来週も同じなら150〜300kcal減らします。' };
+    if (pct >= 0.1) return { pat: '順調', cls: 'green', adv: `週${kg}kg増（体重の${pct.toFixed(1)}%）。このまま続けてください。`, act: '食事も運動も変えなくて大丈夫です。' };
+    const pat = pct < -0.1 ? '減少' : '横ばい';
+    if (!twice(p => p < 0.1)) return { pat, cls: 'blue', adv: pct < -0.1 ? '前の週より減りました。' : '前の週とほぼ同じです。', act: '1週だけでは判断しません。来週も同じなら調整します。' };
+    return { pat, cls: 'amber', adv: '2週続けて増えていません。', act: '1日150〜300kcal足してください。増やすのは主に炭水化物です。' };
+  }
+  // 維持
+  if (Math.abs(pct) <= 0.5) return { pat: '安定', cls: 'green', adv: '体重は保てています。', act: 'このまま続けてください。' };
+  const up = pct > 0;
+  const pat = up ? '増加' : '減少';
+  if (!twice(p => up ? p > 0.5 : p < -0.5)) return { pat, cls: 'blue', adv: `前の週より${up ? '増えました' : '減りました'}（週${kg}kg）。`, act: '塩分や水分でも動く幅です。来週も同じ向きなら見直します。' };
+  return { pat, cls: 'amber', adv: `2週続けて${up ? '増えて' : '減って'}います（週${kg}kg）。`,
+    act: up ? '維持したいときは、1日100〜200kcal減らしてください。減量に切り替えるなら設定の目標を変えます。' : '維持したいときは、1日100〜200kcal増やしてください。心当たりのない減少が続くときは受診を。' };
+}
+
+function updateWeeklyWeightPanel() {
+  const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  const show = (badge, cls, adv, act) => {
+    const p = document.getElementById('wa-pattern'); if (p) p.innerHTML = badge ? `<span class="badge badge-${cls}">${badge}</span>` : '—';
+    const a = document.getElementById('wa-advice'); if (a) { a.className = 'alert ' + ({ green: 'alert-success', amber: 'alert-warn' }[cls] || 'alert-info'); a.textContent = adv; }
+    set('wa-action', act || '');
+  };
+  renderWeeklyCheck();
+  const all = weeklyWeights(DB.arr('sleeps'));
+  const ok = all.filter(w => w.n >= WEEK_MIN_DAYS);
+  const pair = ok.length >= 2 ? ok.slice(-2) : all.slice(-2);
+  const label = w => `kg・${pdate(w.wk).getMonth() + 1}/${pdate(w.wk).getDate()}の週・${w.n}日分`;
+  const last = pair[pair.length - 1], prev = pair.length > 1 ? pair[0] : null;
+  set('wa-this-week', last ? last.avg.toFixed(1) : '—'); set('wa-this-sub', last ? label(last) : 'kg');
+  set('wa-last-week', prev ? prev.avg.toFixed(1) : '—'); set('wa-last-sub', prev ? label(prev) : 'kg');
+  const rate = prev ? weightRate(prev, last) : null;
+  set('wa-change', rate ? (rate.diff >= 0.005 ? '+' : '') + rate.diff.toFixed(2) : '—');
+  set('wa-change-sub', rate ? `kg・週に${rate.pct >= 0.05 ? '+' : ''}${rate.pct.toFixed(1)}%` : 'kg');
+  if (ok.length < 2) {
+    show('', '', `週に${WEEK_MIN_DAYS}日以上測った週が2つそろうと、判定が始まります。`, '');
+    return;
+  }
+  const prevRate = ok.length >= 3 ? weightRate(ok[ok.length - 3], ok[ok.length - 2]) : null;
+  const chk = getWeeklyChecks()[getWeekKey(today())] || {};
+  const flags = WC_ITEMS.filter(([k]) => chk[k]).length;
+  const r = judgeWeightTrend(cfg().goalmode || 'maintain', rate, prevRate, flags);
+  show(r.pat, r.cls, r.adv, r.act);
+}
+
+// ===== 今週の体調チェック（端末内だけに保存。AIの振り返りには送らない）=====
+const WC_ITEMS = [['sleep', 'wc-sleep'], ['perf', 'wc-perf'], ['libido', 'wc-libido']];
+const getWeeklyChecks = () => DB.get('wcheck') || {};
+
+function saveWeeklyCheck() {
+  const all = getWeeklyChecks();
+  const rec = {};
+  WC_ITEMS.forEach(([k, id]) => { if (document.getElementById(id)?.checked) rec[k] = true; });
+  const waist = parseFloat(document.getElementById('wc-waist')?.value);
+  if (waist >= 50 && waist <= 160) rec.waist = waist;
+  const wk = getWeekKey(today());
+  if (Object.keys(rec).length) all[wk] = rec; else delete all[wk];
+  Object.keys(all).sort().slice(0, -104).forEach(k => delete all[k]);
+  DB.set('wcheck', all);
+  updateWeeklyWeightPanel();
+}
+
+function renderWeeklyCheck() {
+  if (!document.getElementById('weekly-check')) return;
+  const all = getWeeklyChecks();
+  const wk = getWeekKey(today());
+  const rec = all[wk] || {};
+  WC_ITEMS.forEach(([k, id]) => { document.getElementById(id).checked = !!rec[k]; });
+  document.getElementById('wc-waist').value = rec.waist || '';
+  const past = Object.keys(all).filter(k => k < wk && all[k].waist).sort();
+  const diffEl = document.getElementById('wc-waist-diff');
+  if (past.length) {
+    const k = past[past.length - 1], d = pdate(k);
+    diffEl.textContent = `前回（${d.getMonth() + 1}/${d.getDate()}の週）は${all[k].waist}cm` + (rec.waist ? `。差は${rec.waist - all[k].waist > 0 ? '+' : ''}${(rec.waist - all[k].waist).toFixed(1)}cm` : '');
+  } else diffEl.textContent = '';
+  const flags = WC_ITEMS.filter(([k]) => rec[k]).length;
+  const adv = document.getElementById('wc-advice');
+  if (!flags) { adv.innerHTML = ''; return; }
+  const cut = (cfg().goalmode || 'maintain') === 'cut';
+  const prevMon = new Date(pdate(wk)); prevMon.setDate(prevMon.getDate() - 7);
+  const prevRec = all[ymd(prevMon)] || {};
+  const again = WC_ITEMS.some(([k]) => rec[k] && prevRec[k]);
+  let msg = flags >= 2
+    ? (cut ? '食べる量が足りていないサインかもしれません。1日100〜200kcal増やすか有酸素を減らし、休養日を1日足してください。体重も止まっているなら、維持カロリーで1〜2週間休みます。' : '疲れがたまっているサインかもしれません。今週はセット数を減らし、休養日を1日足してください。')
+    : '1つだけなら、まず睡眠を確保して様子を見ます。';
+  if (again) msg += '先週から続いている項目があります。続くようなら、産業医やかかりつけ医に相談してください。';
+  adv.innerHTML = `<div class="alert ${flags >= 2 ? 'alert-warn' : 'alert-info'}" style="font-size:12px;margin-bottom:0">${msg}</div>`;
+}
+
+// ===== ミニカット =====
+// 赤字は維持カロリー（TDEE）から引く。以前は「ピーク時」の欄にTDEEを入れたまま1,000〜1,800kcalを
+// 引いていたため、1日1,000〜1,800kcalという低すぎる値になっていた。
+// 500kcal/日を超える赤字は除脂肪量に不利（Murphy & Koehler 2022）、減量は週1%まで（Helms 2014）。
+function miniCutRange(tdee, bf, weight) {
+  if (!(bf > 15)) return null;
+  const round50 = x => Math.round(x / 50) * 50;
+  const cap = weight > 0 ? Math.floor(weight * 0.01 * 7500 / 7 / 50) * 50 : 750;   // 週に体重の1%ぶん
+  const max = Math.min(bf > 18 ? 750 : 500, cap);
+  const min = Math.min(bf > 18 ? 500 : 300, max);
+  return { lo: round50(tdee - max), hi: round50(tdee - min), min, max };
+}
+
+function updateMiniCut() {
+  const bf = parseFloat(document.getElementById('mc-bf')?.value) || null;
+  const c = cfg();
+  const tdee = parseInt(c.tdee) || 2800;
+  const lastW = DB.arr('sleeps').filter(s => s.weight > 0).slice(-1)[0]?.weight;
+  const weight = Number(lastW || c.tdeeweight) || 0;
+  const html = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+  html('mc-peak-cal', String(tdee));
+  if (!bf) {
+    html('mc-cut-cal', '—');
+    html('mc-status-badge', '<span class="badge badge-gray">体脂肪率を入力</span>');
+    html('mc-advice', '<div class="alert alert-info">体脂肪率を入れると、増量を続けるかミニカットに入るかの目安が出ます。</div>');
+    return;
+  }
+  const r = miniCutRange(tdee, bf, weight);
+  let st, cls, adv;
+  if (bf < 12) { st = '増量向き'; cls = 'green'; adv = '増量を始めやすい体脂肪率です。維持カロリーに100〜300kcal足します。'; }
+  else if (bf <= 15) { st = '増量を続けてよい'; cls = 'blue'; adv = '増量を続けて大丈夫です。15%を超えたらミニカットを検討します。'; }
+  else if (bf <= 18) { st = 'ミニカットを検討'; cls = 'amber'; adv = `4〜6週間、維持カロリーから${r.min}〜${r.max}kcal引きます。たんぱく質は体重1kgあたり2.0〜2.2gを保ってください。`; }
+  else { st = bf > 20 ? '減量' : '減量を優先'; cls = 'amber'; adv = `増量は休み、${bf > 20 ? '10週間以上' : '6〜8週間'}かけて減らします。維持カロリーから${r.min}〜${r.max}kcal引き、減るペースは週に体重の1%までにします。15%を下回ったら増量に戻せます。`; }
+  html('mc-cut-cal', r ? `${r.lo}〜${r.hi}` : '不要');
+  html('mc-status-badge', `<span class="badge badge-${cls}">${st}</span>`);
+  html('mc-advice', `<div class="alert ${cls === 'green' ? 'alert-success' : cls === 'blue' ? 'alert-info' : 'alert-warn'}">体脂肪率${bf}%。${adv}</div>`
+    + '<div style="font-size:11px;color:var(--text3);line-height:1.7">体脂肪率の区切りは運用の目安です。家庭用の体組成計は数%ずれます。</div>');
 }
 
 
@@ -9114,7 +9336,7 @@ function renderCondSuggestions(history,avgs){
 }
 
 // ===== tdee.js =====
-function calcTDEE(){const sex=document.getElementById('td-sex').value;const age=parseInt(document.getElementById('td-age').value)||30;const h=parseFloat(document.getElementById('td-height').value)||175;const w=parseFloat(document.getElementById('td-weight').value)||70;const act=parseFloat(document.getElementById('td-act').value)||1.55;const shift=parseInt(document.getElementById('td-shift').value)||300;let bmr=sex==='male'?10*w+6.25*h-5*age+5:10*w+6.25*h-5*age-161;const tdee=Math.round(bmr*act)+Math.round(shift*3/7)+Math.round(parseInt(document.getElementById('td-tdays').value||4)*30/7);const neat=Math.round(tdee-bmr);document.getElementById('td-bmr').textContent=Math.round(bmr);document.getElementById('td-tdee').textContent=tdee;document.getElementById('td-neat').textContent=neat;const goals=[{l:'減量（-15%）',c:Math.round(tdee*0.85)},{l:'維持',c:tdee},{l:'増量（+10%）',c:Math.round(tdee*1.10)}];document.getElementById('tdee-goal-table').innerHTML='<table><thead><tr><th>モード</th><th>目標kcal</th></tr></thead><tbody>'+goals.map(g=>`<tr><td>${g.l}</td><td class="mono" style="color:var(--accent)">${g.c}</td></tr>`).join('')+'</tbody></table>';const macros=getMacros(tdee,w);document.getElementById('tdee-macro-table').innerHTML='<table><thead><tr><th>栄養素</th><th>量</th><th>根拠</th></tr></thead><tbody>'+`<tr><td>タンパク質</td><td class="mono">${macros.protein}g</td><td class="muted">2.0g/kg (Morton 2018)</td></tr><tr><td>脂質</td><td class="mono">${macros.fat}g</td><td class="muted">総kcalの25%</td></tr><tr><td>炭水化物</td><td class="mono">${macros.carb}g</td><td class="muted">残余から算出</td></tr>`+'</tbody></table>';document.getElementById('tdee-result').style.display='block';const c=cfg();c.tdeeCalc=tdee;c.tdeeweight=w;c.age=age;c.sex=sex;c.height=h;DB.set('cfg',c);
+function calcTDEE(){const sex=document.getElementById('td-sex').value;const age=parseInt(document.getElementById('td-age').value)||30;const h=parseFloat(document.getElementById('td-height').value)||175;const w=parseFloat(document.getElementById('td-weight').value)||70;const act=parseFloat(document.getElementById('td-act').value)||1.55;const shift=parseInt(document.getElementById('td-shift').value)||300;let bmr=sex==='male'?10*w+6.25*h-5*age+5:10*w+6.25*h-5*age-161;const tdee=Math.round(bmr*act)+Math.round(shift*3/7)+Math.round(parseInt(document.getElementById('td-tdays').value||4)*30/7);const neat=Math.round(tdee-bmr);document.getElementById('td-bmr').textContent=Math.round(bmr);document.getElementById('td-tdee').textContent=tdee;document.getElementById('td-neat').textContent=neat;const goals=[{l:'減量（-15%）',c:Math.round(tdee*0.85)},{l:'維持',c:tdee},{l:'増量（+10%）',c:Math.round(tdee*1.10)}];document.getElementById('tdee-goal-table').innerHTML='<table><thead><tr><th>モード</th><th>目標kcal</th></tr></thead><tbody>'+goals.map(g=>`<tr><td>${g.l}</td><td class="mono" style="color:var(--accent)">${g.c}</td></tr>`).join('')+'</tbody></table>';const macros=getMacros(tdee,w);document.getElementById('tdee-macro-table').innerHTML='<table><thead><tr><th>栄養素</th><th>量</th><th>根拠</th></tr></thead><tbody>'+`<tr><td>タンパク質</td><td class="mono">${macros.protein}g</td><td class="muted">体重×2.0g（1.6〜2.2の範囲内）</td></tr><tr><td>脂質</td><td class="mono">${macros.fat}g</td><td class="muted">総kcalの25%</td></tr><tr><td>炭水化物</td><td class="mono">${macros.carb}g</td><td class="muted">残余から算出</td></tr>`+'</tbody></table>';document.getElementById('tdee-result').style.display='block';const c=cfg();c.tdeeCalc=tdee;c.tdeeweight=w;c.age=age;c.sex=sex;c.height=h;DB.set('cfg',c);
 // 設定ページのプロフィール欄と同期させる（年齢はここでも確定させる）
 const sync=(id,val)=>{const el=document.getElementById(id);if(el)el.value=val;};
 sync('cfg-age',age);sync('cfg-sex',sex);sync('cfg-height',h);}
@@ -9183,9 +9405,9 @@ function loadSettings(){const c=cfg();['cfg-name','cfg-dept','cfg-tdee','cfg-wat
     }
   }if(document.getElementById('cfg-goalweight'))document.getElementById('cfg-goalweight').value=c.goalweight||'';}
 
-function exportData(){const data={trainings:DB.arr('trainings'),meals:DB.arr('meals'),sleeps:DB.arr('sleeps'),peaking:DB.get('peaking'),cfg:DB.get('cfg'),gut:DB.get('gutData'),bristolLog:DB.arr('bristolLog'),exported:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='peakform_'+today()+'.json';a.click();URL.revokeObjectURL(url);}
+function exportData(){const data={trainings:DB.arr('trainings'),meals:DB.arr('meals'),sleeps:DB.arr('sleeps'),peaking:DB.get('peaking'),cfg:DB.get('cfg'),gut:DB.get('gutData'),bristolLog:DB.arr('bristolLog'),wcheck:DB.get('wcheck'),exported:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='peakform_'+today()+'.json';a.click();URL.revokeObjectURL(url);}
 
-function clearAll(){if(confirm('全データを削除しますか？')){['trainings','meals','sleeps','peaking','cfg','gutData','bristolLog'].forEach(k=>localStorage.removeItem('pf_'+k));location.reload();}}
+function clearAll(){if(confirm('全データを削除しますか？')){['trainings','meals','sleeps','peaking','cfg','gutData','bristolLog','wcheck'].forEach(k=>localStorage.removeItem('pf_'+k));location.reload();}}
 
 function autoCleanOldData(){
   // 古いデータを自動削除（パフォーマンス保護）
@@ -9314,13 +9536,13 @@ function selectBristol(type) {
   const advEl = document.getElementById('bristol-advice');
   if (!advEl) return;
   const advices = {
-    1: {c:'alert-warn',m:'Type 1: 硬い塊。水分不足・Mg不足が主因。水2L以上＋マグネシウム300〜400mgを補給してください。'},
+    1: {c:'alert-warn',m:'Type 1: 硬い塊。便秘のサインです。水分と水溶性食物繊維を増やしてください。続くときは受診を。'},
     2: {c:'alert-warn',m:'Type 2: ソーセージ状の塊。やや便秘気味。水溶性食物繊維（オートミール・海藻）を増やしてください。'},
-    3: {c:'alert-success',m:'Type 3: ひび割れのあるソーセージ状。良好な方向です。水分と食物繊維をもう少し増やすとType 4に近づきます。'},
-    4: {c:'alert-success',m:'Type 4: バナナ型・滑らか。理想的な便です。腸内環境が良好な状態を示しています。'},
-    5: {c:'alert-info',m:'Type 5: 柔らかい塊。やや軟便。食物繊維の種類を見直してください（不溶性を増やす）。'},
-    6: {c:'alert-warn',m:'Type 6: 泥状便。炎症またはストレス過多の可能性。発酵食品の過剰摂取も原因になります。'},
-    7: {c:'alert-danger',m:'Type 7: 水様便（下痢）。食中毒・腸炎の可能性があります。症状が続く場合は医療機関を受診してください。'},
+    3: {c:'alert-success',m:'Type 3: ひび割れのあるソーセージ状。正常な範囲です。'},
+    4: {c:'alert-success',m:'Type 4: バナナ型・滑らか。いちばん出しやすい形です。'},
+    5: {c:'alert-success',m:'Type 5: 柔らかい塊。正常な範囲です。'},
+    6: {c:'alert-warn',m:'Type 6: 泥状便。食べすぎ・飲酒・緊張・冷えなどでも起こります。2週間以上続くなら受診してください。'},
+    7: {c:'alert-danger',m:'Type 7: 水のような便。水分と塩分をこまめにとってください。血が混じる・高熱がある・水分がとれないときは、すぐ受診を。食中毒の疑いがあるときは、当務の前に所属へ報告してください。'},
   };
   const adv = advices[type];
   if (adv) {
@@ -9353,7 +9575,7 @@ function renderBristolStreak() {
     const ds = ymd(d);
     const type = logMap[ds];
     const isToday = ds === today();
-    const good = type === 3 || type === 4;
+    const good = type >= 3 && type <= 5;
     const col = type ? (good ? 'rgba(34,197,94,0.45)' : 'rgba(245,166,35,0.45)') : 'var(--bg4)';
     html += '<div class="streak-day' + (type ? ' logged' : '') + (isToday ? ' today-s' : '') + '" style="background:' + col + '">' +
       '<span style="font-size:9px">' + d.getDate() + '</span>' +
@@ -10846,17 +11068,30 @@ const EVIDENCE_DB = [
   // ── トレーニング ──
   { d:'training', topic:'ATL/CTL/TSB（トレーニング負荷モデル）', ref:'Banister et al. (1975)', src:'フィットネス-疲労モデル',
     finding:'トレーニング負荷を急性(ATL)と慢性(CTL)に分け、その差(TSB)でコンディションを表現するモデルを提唱。', usedIn:['ダッシュボード','分析レポート','ピーキング'] },
-  { d:'training', topic:'週間セット数と筋肥大（収穫逓減）', ref:'Pelland et al. (2025)', src:'n=2058 / Baz-Valle et al. (2022)',
-    finding:'週間セット数を増やすと筋肥大は増えるが、増分は対数関数的に逓減する。特定のセット数で「打ち止め」にはならない。', usedIn:['ダッシュボード（MEV/MAV/MRV判定）','分析レポート'] },
+  { d:'training', topic:'週間セット数と筋肥大（収穫逓減）', ref:'Pelland et al. (2026)', src:'Sports Med（67研究・2,058人）',
+    finding:'週のセット数が多いほど筋肥大は増えるが、増え方は小さくなっていく。補助的に使う筋肉を0.5セットと数えると、週4セットが最低ライン、5〜10セットが高効率、11〜18セットが中程度、19セット以上は効率が低い。', usedIn:['ダッシュボード（MEV/MAV/MRV判定）','解説（週に何セット行えばよいか）'],
+    caveat:'効率の区切りは公開前の原稿（プレプリント）の表による。43セット以上はデータ不足。「週8セット以下で効果の8割」とする根拠は見つからず、以前の記載を削除した。' },
+  { d:'training', topic:'週12〜20セットの目安', ref:'Baz-Valle et al. (2022) / Schoenfeld et al. (2017)', src:'J Hum Kinet / J Sports Sci',
+    finding:'鍛えている若い男性では、筋群あたり週12〜20セットが筋肥大の目安とされた。週10セット以上は、それ未満より筋肥大が大きかった。', usedIn:['ダッシュボード（MEV/MAV/MRV判定）'],
+    caveat:'消防士の睡眠不足や当務の疲労は考慮されていない。' },
+  { d:'training', topic:'1回あたりのセット数', ref:'Remmert et al. (2026)', src:'Sports Med',
+    finding:'1回のトレーニングでも、セット数を増やすほど効果は増えるが逓減する。上乗せが見分けにくくなるのは、筋肥大で約11セット（補助を0.5と数える）、筋力で約2セット（直接のセットのみ）。', usedIn:['今日のメニュー'],
+    caveat:'上限を示すものではない。著者は慎重な解釈を求めている。' },
   { d:'training', topic:'ボリューム上限説の撤回', ref:'Barbalho et al. (2019)', src:'—',
     finding:'「週10〜12セットで打ち止め」説の根拠論文。2020年にデータ不正が指摘され、男性対象論文は著者自ら撤回。', usedIn:['分析レポート（収穫逓減モデルの解説）'],
     caveat:'撤回済み。この説を根拠にセット数を制限しないこと。' },
   { d:'training', topic:'レップ数と筋肥大の同等性', ref:'Morton et al. (2016) / Schoenfeld et al. (2017)', src:'JAP / JSCR',
     finding:'6〜8repでも8〜12repと同等の筋肥大が起こる。神経系適応（最大筋力）では6〜8repが優れる。', usedIn:['今日のメニュー（フェーズ別RIR指針）'] },
-  { d:'training', topic:'RPE / Failure近傍と筋肥大', ref:'Refalo et al. (2022)', src:'PMC',
-    finding:'Failure到達による追加の筋肥大効果は有意でなく、種目タイプ別に強度を設計することが推奨される。', usedIn:['今日のメニュー（RIR指針）'] },
-  { d:'training', topic:'プログレッシブオーバーロード', ref:'Ralston et al. (2017/2020)', src:'—',
-    finding:'Double Progression法（レップ数の上限達成→重量UP）が最も実用的で継続的な過負荷を実現する。', usedIn:['今日のメニュー'] },
+  { d:'training', topic:'限界までの近さ（RIR）と効果', ref:'Robinson et al. (2024) / Refalo et al. (2023)', src:'Sports Med（メタ回帰 / メタ解析）',
+    finding:'筋肥大は限界に近いほどわずかに大きくなり、最大筋力は限界までの近さとほとんど関係しなかった。限界まで行う群と手前で止める群の差は小さく、有意ではなかった（効果量0.12）。', usedIn:['今日のメニュー（RIR指針）'],
+    caveat:'探索的な解析。フェーズ別のRIRの表は、これをもとにした運用の目安。' },
+  { d:'training', topic:'限界まで行ったときの疲労', ref:'Refalo et al. (2022)', src:'J Sports Sci（スコーピングレビュー）',
+    finding:'セットを限界まで行うと、手前で止めるより神経筋の疲労が増える。', usedIn:['今日のメニュー（RIR指針）'] },
+  { d:'training', topic:'重量を増やす／回数を増やす', ref:'Plotkin et al. (2022)', src:'PeerJ（8週間の比較試験）',
+    finding:'回数を増やす方法と重量を増やす方法で、筋肥大・筋力ともほとんど差がなかった。', usedIn:['今日のメニュー（Double Progression法）'],
+    caveat:'以前の出典「Ralston (2017/2020)」は週のセット数や頻度の研究で、この方法を調べたものではなかったため差し替えた。' },
+  { d:'training', topic:'有酸素と筋トレの両立', ref:'Schumann et al. (2022)', src:'Sports Med（43研究）',
+    finding:'有酸素を足しても筋肥大と最大筋力の伸びは変わらなかった。爆発的な筋力の伸びは小さくなり、同じセッションで続けて行ったときに目立った。3時間以上空けると有意な差はなかった。', usedIn:['解説（有酸素の位置づけ）','トレーニング記録'] },
   { d:'training', topic:'セット間休憩時間', ref:'Schoenfeld et al. (2016) / Singer et al. (2024)', src:'JSCR / Frontiers',
     finding:'3分休憩は1分より筋肥大・筋力ともに有意に優れる。ただし90秒超では差がほぼ無く、60秒超 > 60秒以下の小差にとどまる。', usedIn:['トレーニング記録（インターバルタイマー）'] },
   { d:'training', topic:'種目順序（多関節→単関節）', ref:'Schoenfeld (2010)', src:'NSCA CSCS テキスト準拠',
@@ -10876,16 +11111,31 @@ const EVIDENCE_DB = [
   // ── 栄養・食事 ──
   { d:'nutrition', topic:'TDEE算出', ref:'Mifflin-St Jeor (2005)', src:'JADA',
     finding:'除脂肪体重を用いない基礎代謝推定式の中で最も誤差が小さいとされる式。', usedIn:['TDEEカリキュレーター'] },
-  { d:'nutrition', topic:'タンパク質目標', ref:'Morton et al. (2018)', src:'BJSM',
-    finding:'筋肥大に必要なタンパク質摂取量は1.6〜2.2g/kg/日。それ以上の増量による追加効果は乏しい。', usedIn:['栄養管理','TDEEカリキュレーター'] },
+  { d:'nutrition', topic:'タンパク質目標', ref:'Morton et al. (2018)', src:'BJSM（49研究・1,863人）',
+    finding:'筋トレと合わせたとき、1.62g/kg/日を超えると除脂肪量の上乗せは見られなくなった（95%信頼区間1.03〜2.20）。', usedIn:['栄養管理','TDEEカリキュレーター'],
+    caveat:'頭打ちの点には幅がある。アプリの2.0g/kgは、減量中にも足りるようこの範囲の上寄りに置いた値。' },
+  { d:'nutrition', topic:'減量中のタンパク質と停滞', ref:'Aragon et al. (2026) ISSN', src:'国際スポーツ栄養学会の見解',
+    finding:'筋トレと1.6〜2.2g/kg/日のタンパク質が基本。引き締まった筋トレ経験者の減量中は1.9〜3.2g/kg/日。停滞への対処法は多数あり、停滞は体重を保つ練習の機会でもある。', usedIn:['解説（減量カロリー・停滞・90日プラン）'] },
+  { d:'nutrition', topic:'消防士の栄養摂取', ref:'Johnson & Mayer (2020)', src:'Nutrients（米国カリフォルニア州の男性消防士150人）',
+    finding:'3日間の食事記録で、軍の摂取基準に届かない人の割合はカリウム98.7%、ビタミンD 95.3%、マグネシウム94.0%。鉄・ビタミンC・タンパク質は足りていた。', usedIn:['栄養管理（食材リスト）','サプリメント（電解質）'],
+    caveat:'摂取量の基準との比較で、体内の欠乏率ではない。日本の消防士の調査ではない。' },
+  { d:'nutrition', topic:'鉄の吸収', ref:'厚生労働省eJIM（米国NIH ODSの日本語版）', src:'—',
+    finding:'肉や魚を含む食事では鉄の14〜18%、ベジタリアン食では5〜12%が吸収される。ビタミンC・肉・魚は植物性の鉄の吸収を増やし、ポリフェノールやフィチン酸は減らす。', usedIn:['栄養管理（食べ合わせ）'] },
   { d:'nutrition', topic:'同化抵抗性（加齢によるタンパク質必要量増加）', ref:'ESPEN (2014) / Frontiers Nutrition (2024)', src:'—',
     finding:'加齢により筋タンパク質合成の感受性が低下する。高齢者は1食あたり0.4g/kgが必要（若年は0.2g/kgで十分）。', usedIn:['分析レポート（年齢別目標値）','サプリメント（年代別推奨）'] },
   { d:'nutrition', topic:'筋量・筋質の加齢劣化', ref:'Volpi (2010)', src:'—',
     finding:'筋量・筋質の劣化は40歳から加速し、60歳から再加速する。', usedIn:['分析レポート（年齢別目標値）'] },
   { d:'nutrition', topic:'加齢による筋力低下率', ref:'Frontera et al. (2000)', src:'—',
     finding:'加齢による筋力低下は年0.5〜1%程度。', usedIn:['分析レポート（年齢別目標値）'] },
-  { d:'nutrition', topic:'アルコールと脂肪燃焼', ref:'Jequier (1992)', src:'NEJM',
-    finding:'飲酒中は脂肪酸化量が約36%減少する。', usedIn:['分析レポート（アルコールと体脂肪減少）'] },
+  { d:'nutrition', topic:'アルコールと脂肪燃焼', ref:'Suter, Schutz & Jéquier (1992)', src:'NEJM（男性8人）',
+    finding:'1日96gのアルコールを食事に足すと、24時間の脂肪の燃焼が36%減った。食事の一部をアルコールに置き換えたときは31%減った。', usedIn:['解説（アルコールと体脂肪）'],
+    caveat:'少人数・多量の試験。少ない量でどの程度減るかは示していない。' },
+  { d:'nutrition', topic:'顔が赤くなる体質と食道がん', ref:'Lewis & Smith (2005)', src:'メタ解析',
+    finding:'アセトアルデヒドを分解しにくい体質（ALDH2の片方が不活性型）の人は、食道がんのリスクが約3倍だった（OR 3.19）。', usedIn:['解説（アルコールと体脂肪）'],
+    caveat:'資料にあった「12〜16倍」は確認できなかった。リスクは飲む量でも変わる。' },
+  { d:'nutrition', topic:'アルコールとテストステロン', ref:'Moosazadeh et al. (2024)', src:'17件の観察研究のまとめ',
+    finding:'飲む人と飲まない人で、テストステロンの値に全体としての差はなかった。', usedIn:['解説（アルコールと体脂肪）'],
+    caveat:'以前の「直接抑制されます」という断定は削除した。' },
   { d:'nutrition', topic:'脂肪分解のメカニズム', ref:'Grabner et al. (2021) / Duncan et al. (2007)', src:'Nature Metabolism / Annual Review of Nutrition',
     finding:'脂肪分解経路（ATGL・HSL等）の制御機構を整理。', usedIn:['分析レポート'] },
 
@@ -10893,8 +11143,25 @@ const EVIDENCE_DB = [
   { d:'bodycomp', topic:'動的エネルギーバランスモデル', ref:'Hall et al. (2012)', src:'—',
     finding:'減量に伴う代謝適応を織り込んだ動的予測モデル。静的なWishnofskyルール（3500kcal/lb）は長期予測で減量幅を過大評価する。', usedIn:['分析レポート（リバースダイエット管理）'],
     caveat:'アプリの逆算は簡易式のため誤差±10%程度を見込むこと。' },
-  { d:'bodycomp', topic:'リバースダイエットの有効性', ref:'Da Silva et al. (2025)', src:'RCT',
-    finding:'週+50kcalのような段階的極小増量の優位性は否定されつつある。速やかにメンテナンスへ移行し体重変化で調整する戦略が有効。', usedIn:['分析レポート（リバースダイエット管理）'] },
+  { d:'bodycomp', topic:'リバースダイエットの有効性', ref:'Da Silva et al. (2025)', src:'JISSN（学会抄録・予備解析）',
+    finding:'5%減量した49人を15週間追跡。毎週少しずつ増やす群、すぐ維持カロリーに戻す群、自由に食べる群で、体重の戻りに有意な差はなかった（p=0.053）。', usedIn:['分析レポート（リバースダイエット管理）'],
+    caveat:'予備的な結果で、論文としてはまだ確認できていない。以前の「否定されつつある」という書き方は言い過ぎだったため改めた。' },
+  { d:'bodycomp', topic:'減量のペース', ref:'Garthe et al. (2011) / Helms et al. (2014)', src:'IJSNEM / JISSN',
+    finding:'週0.7%の減量では筋トレ中の除脂肪量が2.1%増え、週1.4%を目標にした群では増えなかった。総説は週0.5〜1%を勧めている。', usedIn:['分析レポート（週平均体重モニター）','解説（90日プラン）'],
+    caveat:'対象は競技選手。' },
+  { d:'bodycomp', topic:'赤字の大きさと筋肉', ref:'Murphy & Koehler (2022)', src:'Scand J Med Sci Sports（メタ解析）',
+    finding:'エネルギー不足は筋トレによる除脂肪量の増加を妨げ、赤字が1日約500kcalで増加がなくなると推定された。筋力の伸びは保たれた。', usedIn:['分析レポート（ミニカット判定）','解説（減量カロリー）'] },
+  { d:'bodycomp', topic:'増量のペース', ref:'Iraki et al. (2019) / Helms et al. (2023)', src:'Sports / Sports Med Open',
+    finding:'増量は週0.25〜0.5%が目安とされる。17人の試験では、増量が速いほど皮下脂肪が増え、筋肉への上乗せは小さかった。', usedIn:['分析レポート（週平均体重モニター）','解説（増量とミニカット）'],
+    caveat:'「体脂肪率8〜15%が増量に最適」という区切りを直接調べた試験は見つからず、運用の目安として扱う。' },
+  { d:'bodycomp', topic:'減量中の睡眠', ref:'Nedeltcheva et al. (2010)', src:'Ann Intern Med（10人）',
+    finding:'同じ食事制限でも、睡眠を5.5時間にすると8.5時間のときより、脂肪として減る割合が55%少なくなり、除脂肪量の減少が60%多くなった。', usedIn:['解説（90日プラン）'] },
+  { d:'bodycomp', topic:'1日の歩数', ref:'Paluch et al. (2022) / Ding et al. (2025)', src:'Lancet Public Health',
+    finding:'60歳未満では8,000〜10,000歩で死亡リスクの低下が頭打ちになった。7,000歩でも2,000歩より死亡リスクが47%低かった。', usedIn:['解説（90日プラン）'],
+    caveat:'観察研究。体脂肪の減り方を調べたものではない。' },
+  { d:'bodycomp', topic:'エネルギー不足のサイン', ref:'Mountjoy et al. (2023) IOC', src:'BJSM（国際オリンピック委員会の合意声明）',
+    finding:'食べる量が運動量に対して足りない状態が続くと、睡眠・気分・性機能・競技力・免疫・骨などに影響が出る（REDs）。', usedIn:['分析レポート（今週の体調チェック）'],
+    caveat:'アプリの3項目は気づくためのきっかけで、診断ではない。' },
   { d:'bodycomp', topic:'炭水化物と水分保持', ref:'Fernandez-Elias et al. (2015)', src:'—',
     finding:'グリコーゲン1gあたり約3gの水分が結合して保持される。増量初期の体重増加は水分によるもので脂肪ではない。', usedIn:['分析レポート（リバースダイエット管理）'] },
   { d:'bodycomp', topic:'グリコーゲン容量上限', ref:'Bone et al. (2016)', src:'—',
@@ -10914,12 +11181,16 @@ const EVIDENCE_DB = [
     finding:'戦術的アスリート（消防士・軍人・警察官）向けの睡眠推奨指針。', usedIn:['分析レポート（年齢別目標値）'] },
   { d:'sleep', topic:'加齢とREM睡眠', ref:'Walker (2017)', src:'—',
     finding:'加齢とともにREM睡眠が減少し、回復に必要な時間が延びる。', usedIn:['分析レポート（年齢別目標値）'] },
-  { d:'sleep', topic:'アルコールと睡眠', ref:'Gardiner et al. (2025)', src:'Sleep Medicine Reviews',
-    finding:'27研究のメタ分析。飲酒は入眠を早める一方で睡眠後半の質を著しく損なう。', usedIn:['分析レポート（アルコールと体脂肪減少）'] },
+  { d:'sleep', topic:'アルコールと睡眠', ref:'Gardiner et al. (2025)', src:'Sleep Medicine Reviews（27研究）',
+    finding:'体重1kgあたり0.5g以下（約2杯）でもレム睡眠が減った。寝つきが早まったのは0.85g以上の大量のときだけだった。', usedIn:['解説（アルコールと体脂肪）'] },
+  { d:'sleep', topic:'睡眠不足と運動・筋肉', ref:'Craven et al. (2022) / Lamon et al. (2021)', src:'Sports Med / Physiol Rep',
+    finding:'急性の睡眠不足で運動能力は平均7.56%低下した。一晩眠らないと筋タンパク質の合成が18%下がった（13人）。', usedIn:['解説（週に何セット行えばよいか）','今日のメニュー（RIR指針）'],
+    caveat:'「回復できるセット数が半分になる」という数値の根拠は見つからず、以前の記載を削除した。' },
 
   // ── 傷害予防 ──
-  { d:'injury', topic:'ACWR（急性:慢性作業負荷比）と傷害', ref:'Gabbett (2016)', src:'BJSM',
-    finding:'ACWRが1.5を超えると傷害リスクが急増する。0.8〜1.3が推奨レンジ。', usedIn:['分析レポート（怪我リスクスコア）','シフト管理'] },
+  { d:'injury', topic:'ACWR（急性:慢性作業負荷比）と傷害', ref:'Gabbett (2016) / Impellizzeri et al. (2020)', src:'BJSM / IJSPP',
+    finding:'ACWRが1.5を超えると傷害が増えるという観察から広まった指標。その後の検討で、傷害を減らす目的でACWRを使う根拠はないと指摘された。', usedIn:['分析レポート（怪我リスクスコア）','シフト管理'],
+    caveat:'0.8〜1.3は安全を保証する範囲ではない。負荷を急に増やしていないかを確かめる目安として使う。' },
   { d:'injury', topic:'膝関節への負荷', ref:'Escamilla (2001)', src:'—',
     finding:'スクワット動作における膝関節剪断力・膝蓋大腿圧縮力を計測。屈曲が深いほど圧縮力が増大する。', usedIn:['分析レポート（種目自動フラグ）'] },
   { d:'injury', topic:'肩インピンジメント', ref:'Kolber et al. (2010)', src:'—',
@@ -10944,8 +11215,9 @@ const EVIDENCE_DB = [
   { d:'firefighter', topic:'出動負荷のトレーニング負荷への算入', ref:'（運用上の目安）', src:'Knapik (1990) の装備補正を参考',
     finding:'出動を活動時間×強度係数（火災9／救助7／訓練6、煙暴露・空気呼吸器で各×1.2）としてATL/CTLに加算する。出動が多い週は自動的にACWRが上昇し、怪我リスクにも反映される。', usedIn:['ダッシュボード','分析レポート（怪我リスク・週次負荷）'],
     caveat:'強度係数は運用上の目安であり、消防活動の実測強度を報告した一次研究に基づくものではない。' },
-  { d:'firefighter', topic:'消防士のACWR管理', ref:'Firefighter Nation (2024)', src:'—',
-    finding:'ACWR 0.8〜1.3を維持することで傷害リスクを最小化できる。', usedIn:['シフト管理','分析レポート'] },
+  { d:'firefighter', topic:'当務中の筋トレ', ref:'Thruston et al. (2025)', src:'消防士18人の試験',
+    finding:'筋トレの直後は筋力とパワーが下がった。バランスの変化は10分後には見られなかった。著者は出動の少ない時間帯に行うことを勧めている。', usedIn:['今日のメニュー'],
+    caveat:'少人数の試験。以前ここにあった業界誌（Firefighter Nation）の「ACWRで傷害を最小化できる」は、研究の裏付けがないため削除した。' },
   { d:'firefighter', topic:'熱ストレスと水分補給', ref:'ACSM水分補給ガイドライン / NFPA熱ストレス指針', src:'—',
     finding:'防火装備下では発汗量が1時間あたり1〜2Lに達し、低ナトリウム血症のリスクがある。', usedIn:['サプリメント（電解質）','当番日栄養プロトコル'] },
 
@@ -10953,6 +11225,9 @@ const EVIDENCE_DB = [
   { d:'supplement', topic:'オメガ3の用量と心房細動', ref:'Gencer et al. (2021)', src:'Circulation（7件のRCTのメタ解析）',
     finding:'EPA+DHAのサプリで心房細動のリスクが上がり、1g/日を超える群でHR 1.49、1g/日以下でHR 1.12。1g/日増えるごとにHR 1.11。', usedIn:['サプリメント（Tier1・上限と合算）','年代別サプリ最適化'],
     caveat:'対象は主に心血管リスクの高い中高年。健康な若年者での用量別データはない。EFSA(2012)は長期5g/日まで安全と評価しているが、AFの用量反応はその後の知見。' },
+  { d:'supplement', topic:'オメガ3と心房細動（2026年の再解析）', ref:'Abuknesha et al. (2026)', src:'35試験・114,592人（50歳以上）',
+    finding:'心房細動がはっきり増えたのは、心血管リスクの高い人が1,500mg/日を超えて飲んだときだけだった（OR 1.43、絶対差0.8%）。ほかの組み合わせはOR 1.03〜1.07で有意ではなかった。', usedIn:['サプリメント（Tier1・上限と合算）'],
+    caveat:'著者に業界との利益相反がある。結果が研究間で分かれているため、アプリの上限1,000mgは据え置いた。' },
   { d:'supplement', topic:'EPA+DHAの一般的な目安', ref:'EFSA (2012) / 日本人の食事摂取基準 (2025)', src:'—',
     finding:'一般の成人の目安はEPA+DHA 250〜500mg/日（EFSA）。日本のn-3系脂肪酸の目安量は成人男性で2.2〜2.3g/日（α-リノレン酸を含む）。', usedIn:['サプリメント（Tier1）'] },
   { d:'supplement', topic:'ビタミンDの目標値と検査', ref:'Demay et al. (2024) Endocrine Society', src:'J Clin Endocrinol Metab',
@@ -10967,6 +11242,9 @@ const EVIDENCE_DB = [
   { d:'supplement', topic:'ビタミンK2とD3の併用', ref:'Knapen et al. (2015)', src:'Thromb Haemost',
     finding:'MK-7で閉経後女性の動脈の硬さが改善した報告がある。健康な男性での併用の根拠は確立していない。', usedIn:['サプリメント（Tier1）'],
     caveat:'D3との必須セットではない。ワルファリン服用中は使わない。' },
+  { d:'supplement', topic:'ワルファリンとビタミンK・納豆', ref:'PMDA くすりQ&A / Theuwissen et al. (2013) / Schurgers et al. (2007)', src:'医薬品医療機器総合機構 / J Thromb Haemost / Blood',
+    finding:'ワルファリン服用中は納豆・クロレラ・青汁を控える。納豆の影響は数日続くため、時間を空けて食べるのも避ける。ビタミンK2（MK-7）は1日10µgでも薬の効き方に影響した人がいた。', usedIn:['栄養管理（食材リスト）','サプリメント（Tier1）','腸内環境管理'],
+    caveat:'緑葉野菜は、毎日大量に食べ続けなければ通常の量でよい。自己判断せず主治医の指示に従う。' },
   { d:'supplement', topic:'マグネシウムの上限と吸収', ref:'日本人の食事摂取基準 (2025) / Firoz & Graber (2001)', src:'—',
     finding:'通常の食品以外からの耐容上限量は成人で350mg/日（下痢が根拠）。酸化マグネシウムの吸収率は約4%と低い。', usedIn:['サプリメント（Tier2・上限と合算）'],
     caveat:'以前の「グリシン酸塩は酸化物の3〜4倍吸収」は一次文献で確認できず削除。' },
@@ -10977,7 +11255,7 @@ const EVIDENCE_DB = [
     finding:'激しい運動を行う人は、マグネシウムの必要量が10〜20%増える可能性がある。', usedIn:['サプリメント（Tier2）','当番日栄養プロトコル'],
     caveat:'消防士のデータではない。以前の出典「Volpe (2013)」は確認できなかったため差し替え。' },
   { d:'supplement', topic:'ビタミンCの吸収と高用量', ref:'Levine et al. (1996) / Paulsen et al. (2014)', src:'PNAS / J Physiol',
-    finding:'200mgまでは完全に吸収され、1g/日で血中濃度は飽和する。約1g/日（ビタミンEとの併用が多い）でトレーニングによる適応が鈍った研究がある。', usedIn:['サプリメント（Tier3・上限と合算）'],
+    finding:'1回200mgは完全に吸収され、500mg以上では吸収率が下がる。1,000mg/日で血中濃度は飽和する。約1g/日（ビタミンEとの併用が多い）でトレーニングによる適応が鈍った研究がある。', usedIn:['サプリメント（Tier3・上限と合算）'],
     caveat:'筋トレへの影響は研究で割れている。日本の推奨量は100mgで耐容上限量は設定されていない。' },
   { d:'supplement', topic:'ビタミンCと風邪（激しい身体負荷）', ref:'Hemilä & Chalker (2013)', src:'Cochrane',
     finding:'一般の人では予防効果はほぼない（RR 0.97）。マラソン走者や寒冷地の兵士など激しい身体負荷のある集団では、罹患が約半分になった（RR 0.48）。', usedIn:['サプリメント（Tier3）'] },
@@ -10986,7 +11264,9 @@ const EVIDENCE_DB = [
     caveat:'日本の耐容上限量は55〜60mg（ピリドキシン）。マルチビタミンやプレワークアウトには20〜75mg入っているものがある。' },
   { d:'supplement', topic:'亜鉛とテストステロン', ref:'Koehler et al. (2009)', src:'Eur J Clin Nutr',
     finding:'亜鉛が足りている男性がZMAを飲んでも、テストステロンは変わらなかった。上がるのは欠乏しているときだけ。', usedIn:['サプリメント（上限と合算）'],
-    caveat:'日本の耐容上限量は成人男性で40〜45mg。高用量の継続は銅欠乏のおそれ。' },
+    caveat:'日本の耐容上限量は成人男性で40〜45mg。' },
+  { d:'supplement', topic:'亜鉛のとりすぎと銅', ref:'Fischer et al. (1984) / 厚生労働省eJIM', src:'AJCN / 米国NIH ODSの日本語版',
+    finding:'亜鉛50mg/日を6週間続けると、銅の状態を示す赤血球の酵素（SOD）が下がった。50mg以上を数週間続けると銅の吸収を妨げるおそれがある。', usedIn:['サプリメント（上限と合算）'] },
   { d:'supplement', topic:'カフェインと睡眠のタイミング', ref:'Gardiner et al. (2023) / Gardiner et al. (2025)', src:'Sleep Med Rev / Sleep',
     finding:'コーヒー（約107mg）は就寝8.8時間以上前、プレワークアウト（約217mg）は13.2時間以上前に済ませると、総睡眠時間の減少を避けられる。400mgは就寝12時間前でも睡眠を乱した。', usedIn:['サプリメント（Tier3・上限と合算）'],
     caveat:'以前の「就寝6時間前まで」では、200mg以上のときに睡眠を守れない。' },
@@ -11004,8 +11284,9 @@ const EVIDENCE_DB = [
   { d:'supplement', topic:'シトルリンの効果', ref:'Trexler et al. (2019) / Vårvik et al. (2021)', src:'Sports Med / IJSNEM',
     finding:'シトルリンマレートで1セットあたり数レップの上乗せ（効果は小さい）。研究の結果は一致していない。', usedIn:['サプリメント（Tier2）'],
     caveat:'「60〜90分前」の根拠は確認できず、約60分前とした。' },
-  { d:'supplement', topic:'ベータアラニン', ref:'Trexler et al. (2015) ISSN / Saunders et al. (2017)', src:'JISSN / BJSM',
-    finding:'4〜6g/日を2〜4週以上続けると、1〜4分程度の高強度運動の持続を小さく改善する。', usedIn:['サプリメント（Tier3）'] },
+  { d:'supplement', topic:'ベータアラニン', ref:'Trexler et al. (2015) ISSN / Saunders et al. (2017)', src:'JISSN / BJSM（40研究・1,461人）',
+    finding:'4〜6g/日を2〜4週以上続けると、1〜4分程度の高強度運動を続ける力が小さく改善する。全体の効果量は0.18（95%信頼区間0.08〜0.28）。', usedIn:['サプリメント（Tier3）'],
+    caveat:'タイムや出力といった成績そのものの改善は有意ではなかった（効果量0.11）。ピリピリする感覚は、1回1.6gずつに分けると軽くなる。' },
   { d:'supplement', topic:'タンパク質の1日量', ref:'Morton et al. (2018) / Jäger et al. (2017) ISSN', src:'BJSM / JISSN',
     finding:'筋トレ中の成人では約1.6g/kg/日で効果が頭打ちになる（95%CI 1.03〜2.20）。ISSNは1.4〜2.0g/kg、1回20〜40gを示す。', usedIn:['サプリメント（Tier2）','年代別サプリ最適化','栄養管理'],
     caveat:'年齢で1日の総量を増やす根拠は確認できなかった。高齢者は1食あたりの量（0.4g/kg）を重視する。' },
@@ -11027,7 +11308,7 @@ const EVIDENCE_DB = [
     finding:'大量発汗時に水のみを補給すると希釈性低ナトリウム血症を招く。ナトリウム補充が熱中症・パフォーマンス低下の予防に直結する。', usedIn:['サプリメント（Tier1）','当番日栄養プロトコル'] },
   { d:'supplement', topic:'カリウム喪失（発汗）', ref:'（発汗研究）', src:'—',
     finding:'発汗1時間で最大200mg以上のカリウムが失われる。', usedIn:['サプリメント（電解質）'],
-    caveat:'「98.7%不足」という数値の一次研究は未特定。発汗量が多い職種で補充が重要という点は妥当。' },
+    caveat:'「98.7%が不足」の元の研究は、消防士150人の食事記録（Johnson & Mayer 2020）と確認できた。摂取量が基準に届かない人の割合で、体内の欠乏率ではない。' },
   { d:'supplement', topic:'SGIRサプリメント完全ガイド2', ref:'SGIR (2026)', src:'iHerbアフィリエイト広告を含む無料ガイド',
     finding:'研究でわかっていることと作者の体感を分けて書く方針のガイド。成分ごとの効果・量・注意を、NIH ODS・EFSA・ISSNなどを根拠にまとめている。', usedIn:['サプリメント'],
     caveat:'商品の推奨と紹介コードは広告のためアプリには載せていない。数値は一次文献で確認したものだけを反映。' },
@@ -11038,6 +11319,27 @@ const EVIDENCE_DB = [
     caveat:'予備的な結果。効果は菌株ごとに異なる。' },
   { d:'gut', topic:'腸脳相関', ref:'Cryan et al. (2019)', src:'Nature Reviews',
     finding:'腸脳軸と腸内フローラが情動・ストレス応答に及ぼす影響を包括的にレビュー。', usedIn:['腸内環境管理'] },
+  { d:'gut', topic:'低FODMAP食と過敏性腸症候群', ref:'Black et al. (2022)', src:'Gut（13試験・944人）',
+    finding:'過敏性腸症候群で、低FODMAP食は症状が改善しない人の割合をふだんの食事より減らした（RR 0.67）。', usedIn:['腸内環境（除去食を試す）'],
+    caveat:'食品を戻す段階の効果はほとんど調べられていない。症状のない人に勧める根拠はない。' },
+  { d:'gut', topic:'グルテンとフルクタン', ref:'Skodje et al. (2018)', src:'Gastroenterology（59人の交差試験）',
+    finding:'グルテンが合わないと感じる人で、症状の点数が高かったのはフルクタンをとったときで、グルテンは偽薬と差がなかった。', usedIn:['腸内環境（STEP 1）'],
+    caveat:'セリアック病の人は対象外。セリアック病ではグルテンを避ける必要がある。' },
+  { d:'gut', topic:'発酵食品と腸内細菌', ref:'Wastyk et al. (2021)', src:'Cell（健康な成人・各群18人）',
+    finding:'発酵食品を増やした群で腸内細菌の多様性が上がり、炎症の指標が下がった。食物繊維を増やした群では多様性は変わらなかった。', usedIn:['腸内環境（STEP 3）'] },
+  { d:'gut', topic:'週30種類の植物性食品', ref:'McDonald et al. (2018)', src:'mSystems（American Gut Project）',
+    finding:'週30種類を超える植物を食べる人は、10種類以下の人と腸内細菌の構成が異なっていた。', usedIn:['腸内環境（STEP 3）'],
+    caveat:'観察研究。30種類が効果の境目だと示したものではない。' },
+  { d:'gut', topic:'乳化剤・人工甘味料', ref:'Chassaing et al. (2022) / Crakes et al. (2025)', src:'Gastroenterology / 総説',
+    finding:'16人の試験で、乳化剤のCMCを1日15g、11日間とった群（7人）は腸内細菌の多様性が下がった。人工甘味料の影響は試験によって結果が分かれている。', usedIn:['腸内環境（STEP 1）'],
+    caveat:'ふだんの食事でとる量での影響はわかっていない。' },
+  { d:'gut', topic:'「リーキーガット」の扱い', ref:'Camilleri (2019)', src:'Gut',
+    finding:'腸のバリア機能は強い運動や一部の薬で一時的に下がるが、それを治す目的の食事制限やサプリを勧められる段階ではない。', usedIn:['腸内環境（STEP 4）'] },
+  { d:'gut', topic:'睡眠不足と腸内細菌', ref:'Supasitdikul et al. (2026) / Smith et al. (2019)', src:'系統的レビュー / PLoS One',
+    finding:'睡眠不足で腸内細菌の多様性が下がるという結果は、人の研究（4件・少人数）だけで見ると有意ではなかった。睡眠時間が長い人ほど多様性が高いという相関は報告されている。', usedIn:['腸内環境（STEP 4・シフト勤務）'],
+    caveat:'以前の「睡眠6時間未満で多様性が低下」「48時間で回復」は、根拠が確認できず削除した。' },
+  { d:'gut', topic:'受診が必要な症状', ref:'Fritz et al. (2023)', src:'J Natl Cancer Inst（50歳未満の大腸がん）',
+    finding:'診断の3か月〜2年前に、腹痛・血便・下痢・鉄欠乏性貧血が多く見られた。', usedIn:['腸内環境（受診の目安）'] },
 ];
 
 function evidenceDomainCounts() {
