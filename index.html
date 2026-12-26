@@ -1283,7 +1283,7 @@ input[type=range]:focus{border:none;box-shadow:none}
   <div class="card card-accent" style="margin-bottom:14px">
     <div class="card-header-bar"></div>
     <div class="row-between" style="margin-bottom:10px">
-      <div class="h3">⏰ 今の摂取タイミング</div>
+      <div class="h3">今の摂取タイミング</div>
       <span id="supp-current-time" class="mono" style="font-size:13px;color:var(--text2)"></span>
     </div>
     <div id="supp-timing-now" style="display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -1310,7 +1310,7 @@ input[type=range]:focus{border:none;box-shadow:none}
       <span id="supp-age-badge" class="badge" style="font-size:10px"></span>
     </div>
     <div id="supp-age-recommend" style="font-size:12px;color:var(--text2);line-height:1.7"></div>
-    <div style="font-size:10px;color:var(--text3);margin-top:8px">エビデンス: ESPEN (2014) / Frontiers Nutrition (2024) / Smith (2019) 消防士CVD <span onclick="openEvidence('同化抵抗性')" style="color:var(--accent2);cursor:pointer"></span></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6">40代・50代の1食量は、若い男性と高齢男性を比べた研究から置いた目安。出典：Moore 2015・Nunes 2022（タンパク質）／Kreider 2017・Chilibeck 2017（クレアチン）／Gencer 2021（オメガ3）／日本人の食事摂取基準2025（ビタミンD・マグネシウム） <span onclick="openEvidence('年代別サプリ')" style="color:var(--accent2);cursor:pointer">詳細</span></div>
   </div>
 
   <!-- 消防士版1日プロトコル（docx第4.2節） -->
@@ -1336,8 +1336,9 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div class="card-header-bar"></div>
     <div class="row-between" style="margin-bottom:12px">
       <div class="h3">Tier 1　最優先（根拠が最も強い）</div>
-      <span class="badge badge-red" style="font-size:10px">消防士必須</span>
+      <span class="badge badge-red" style="font-size:10px">まず検討</span>
     </div>
+    <div class="muted" style="font-size:11px;margin-top:-4px">全員に必要なわけではない。ビタミンD3は任意、オメガ3は魚が少ない人、電解質は汗を多くかく日に。</div>
     <div id="supp-tier1"></div>
   </div>
 
@@ -4043,7 +4044,7 @@ function renderSuppAgeRecommend() {
       priority: '1食あたりのタンパク質を確保し、筋量と動作の質を保つ。',
       adjust: [
         ['タンパク質', '1食あたり体重1kgあたり0.4g以上を3〜4回'],
-        ['クレアチン', '3〜5g/日（筋力維持に有効）'],
+        ['クレアチン', '3〜5g/日（筋トレと合わせて筋力・筋量を保つ）'],
         ['オメガ3', 'EPA+DHA 1,000mgまで（心房細動のリスクがあるため増量しない）'],
       ],
       note: '抗凝固薬・降圧薬などを飲んでいる場合は、オメガ3・ビタミンK・シトルリンなどを医師に確認。'
@@ -4964,8 +4965,8 @@ function getAgeAdjustedTargets() {
   // ============================================================
   // 年齢可変ピークポイント（消防士特化版）
   // エビデンス:
-  // - タンパク質: ESPEN (2014) / Frontiers Nutrition (2024)
-  //   同化抵抗性は40歳〜増加、70代で顕著（20g→40g必要）
+  // - タンパク質: 1日量は Morton (2018) / Nunes (2022)、1食量は Moore (2015)
+  //   1食で合成が頭打ちになる量は約22歳で0.24g/kg、約71歳で0.40g/kg
   //   消防士: Parpa & Michaelides (2024) 年代別体組成・筋力変化
   // - 睡眠: Barger et al. (2015) JCSM シフト勤務と心血管リスク
   //   NSCA TSAC (2023) 消防士の睡眠推奨
@@ -4993,13 +4994,13 @@ function getAgeAdjustedTargets() {
   // ── タンパク質目標（g/day）──
   // Morton et al. (2018): 約1.6g/kg/日で効果が頭打ち（95%CI 1.03〜2.20）
   // 年齢で1日の総量を増やす根拠は確認できなかった（2026-12の検証）。
-  // 同化抵抗性への対策は「1食あたりの量」で行う（Nunes 2022 / ESPEN）。
+  // 同化抵抗性への対策は「1食あたりの量」で行う（Nunes 2022 / Moore 2015）。
   const proteinPerKg = 1.6;
   const proteinTarget = Math.round(weight * proteinPerKg);
   const proteinBonus = 0;
 
   // ── 1食あたり推奨タンパク質（同化抵抗性に基づく）──
-  // 若年は1食0.3g/kg、40代は0.35g/kg、50歳以上は0.4g/kgを3〜4回
+  // 若年は1食0.3g/kg、40代は0.35g/kg、50歳以上は0.4g/kgを3〜4回（40代・50代は Moore 2015 の若年と高齢の値から置いた目安）
   const proteinPerMeal = age >= 50
     ? Math.round(weight * 0.40)
     : age >= 40
@@ -5035,8 +5036,8 @@ function getAgeAdjustedTargets() {
   const ageAdvice = {
     twenties: '適応能力ピーク期。高ボリューム・高強度に積極的に対応可。',
     thirties:  '軽微な回復低下。週1〜2日の完全休養を意識。コンパウンド中心を維持。',
-    forties:   '同化抵抗性が増加。タンパク質を毎食30g以上確保。回復72h必要。骨密度維持（荷重運動継続）。',
-    fifties:   '動作品質の急低下期（Redshaw 2023）。Zone2有酸素比率を上げてCVDリスク管理。タンパク質は毎食40g目標。',
+    forties:   `同化抵抗性が増加。タンパク質は毎食${proteinPerMeal}gが目安。回復72h必要。骨密度維持（荷重運動継続）。`,
+    fifties:   `動作品質の急低下期（Redshaw 2023）。Zone2有酸素比率を上げてCVDリスク管理。タンパク質は毎食${proteinPerMeal}gが目安。`,
     senior:    '筋量・心肺機能の積極的維持が最重要。医師と連携しながら段階的に実施。',
   }[ageGroup];
 
@@ -5181,7 +5182,7 @@ function renderAgeAdjustedTargets() {
     ` : ''}
 
     <div style="font-size:9px;color:var(--text3);margin-top:8px">
-      Parpa &amp; Michaelides (2024) PMC / Redshaw (2023) / ESPEN (2014) / Frontiers Nutr (2024) / Barger et al. (2015) JCSM / ACSM 2022
+      Parpa &amp; Michaelides (2024) PMC / Redshaw (2023) / Moore (2015) / Nunes (2022) / Barger et al. (2015) JCSM / ACSM 2022
     </div>
   `;
 }
@@ -10951,7 +10952,7 @@ function renderSuppMissedBanner() {
   el.style.display = 'block';
   el.innerHTML = `
     <div style="font-size:12px;color:#fbbf24;line-height:1.7">
-      ⏰ 本日はまだ摂取記録がありません。過ぎたタイミング: ${missed.map(s => s.label).join(' / ')}
+      本日はまだ摂取記録がありません。過ぎたタイミング: ${missed.map(s => s.label).join(' / ')}
     </div>`;
 }
 
@@ -11121,8 +11122,9 @@ const EVIDENCE_DB = [
     caveat:'摂取量の基準との比較で、体内の欠乏率ではない。日本の消防士の調査ではない。' },
   { d:'nutrition', topic:'鉄の吸収', ref:'厚生労働省eJIM（米国NIH ODSの日本語版）', src:'—',
     finding:'肉や魚を含む食事では鉄の14〜18%、ベジタリアン食では5〜12%が吸収される。ビタミンC・肉・魚は植物性の鉄の吸収を増やし、ポリフェノールやフィチン酸は減らす。', usedIn:['栄養管理（食べ合わせ）'] },
-  { d:'nutrition', topic:'同化抵抗性（加齢によるタンパク質必要量増加）', ref:'ESPEN (2014) / Frontiers Nutrition (2024)', src:'—',
-    finding:'加齢により筋タンパク質合成の感受性が低下する。高齢者は1食あたり0.4g/kgが必要（若年は0.2g/kgで十分）。', usedIn:['分析レポート（年齢別目標値）','サプリメント（年代別推奨）'] },
+  { d:'nutrition', topic:'同化抵抗性（1食あたりに必要なタンパク質）', ref:'Moore et al. (2015)', src:'J Gerontol A（健康な若い男性と高齢男性の比較）',
+    finding:'1食で筋タンパク質の合成が頭打ちになる量は、高齢男性（約71歳）で体重1kgあたり0.40g、若い男性（約22歳）で0.24g。少ない量への反応は高齢男性で鈍かった。', usedIn:['分析レポート（年齢別目標値）','年代別サプリ最適化'],
+    caveat:'過去の実験をまとめ直した解析で、値の幅が大きい（高齢男性0.40±0.19g）。40代・50代を直接調べたものではなく、アプリの0.35g/kg（40代）と0.4g/kg（50代以上）はこの結果から置いた目安。以前の出典のうちESPEN (2014)が示すのは1日量（健康な高齢者で1.0〜1.2g/kg）で、Frontiers Nutrition (2024)は論文を特定できないため、どちらも外した。' },
   { d:'nutrition', topic:'筋量・筋質の加齢劣化', ref:'Volpi (2010)', src:'—',
     finding:'筋量・筋質の劣化は40歳から加速し、60歳から再加速する。', usedIn:['分析レポート（年齢別目標値）'] },
   { d:'nutrition', topic:'加齢による筋力低下率', ref:'Frontera et al. (2000)', src:'—',
@@ -11234,7 +11236,7 @@ const EVIDENCE_DB = [
     finding:'健康な19〜74歳の成人には、食事摂取基準を超える補給、ルーチンの25(OH)D検査、特定の目標値の設定のいずれも勧めていない。', usedIn:['サプリメント（Tier1）'],
     caveat:'以前のアプリの「目標40〜60ng/mL（Endocrine Society 2024）」は誤りだったため削除。2011年版は30ng/mL以上を示していた。' },
   { d:'supplement', topic:'ビタミンDの基準値（日本）', ref:'日本人の食事摂取基準 (2025)', src:'厚生労働省',
-    finding:'成人男性の目安量は9.0µg（360IU）、耐容上限量は100µg（4,000IU）。血清25(OH)D 20ng/mLを参照値として算定。', usedIn:['サプリメント（Tier1・上限と合算）'],
+    finding:'成人男性の目安量は9.0µg（360IU）、耐容上限量は100µg（4,000IU）。血清25(OH)D 20ng/mLを参照値として算定。', usedIn:['サプリメント（Tier1・上限と合算）','年代別サプリ最適化'],
     caveat:'目安量は日照を前提にした値。屋内・夜勤中心の生活では不足しうる。' },
   { d:'supplement', topic:'交代勤務者のビタミンD不足', ref:'Sowah et al. (2017)', src:'BMC Public Health（系統的レビュー）',
     finding:'交代勤務者では血清25(OH)Dが20ng/mL未満の人が約8割と報告された。', usedIn:['サプリメント（Tier1）'],
@@ -11246,7 +11248,7 @@ const EVIDENCE_DB = [
     finding:'ワルファリン服用中は納豆・クロレラ・青汁を控える。納豆の影響は数日続くため、時間を空けて食べるのも避ける。ビタミンK2（MK-7）は1日10µgでも薬の効き方に影響した人がいた。', usedIn:['栄養管理（食材リスト）','サプリメント（Tier1）','腸内環境管理'],
     caveat:'緑葉野菜は、毎日大量に食べ続けなければ通常の量でよい。自己判断せず主治医の指示に従う。' },
   { d:'supplement', topic:'マグネシウムの上限と吸収', ref:'日本人の食事摂取基準 (2025) / Firoz & Graber (2001)', src:'—',
-    finding:'通常の食品以外からの耐容上限量は成人で350mg/日（下痢が根拠）。酸化マグネシウムの吸収率は約4%と低い。', usedIn:['サプリメント（Tier2・上限と合算）'],
+    finding:'通常の食品以外からの耐容上限量は成人で350mg/日（下痢が根拠）。酸化マグネシウムの吸収率は約4%と低い。', usedIn:['サプリメント（Tier2・上限と合算）','年代別サプリ最適化'],
     caveat:'以前の「グリシン酸塩は酸化物の3〜4倍吸収」は一次文献で確認できず削除。' },
   { d:'supplement', topic:'マグネシウムと睡眠', ref:'Schuster et al. (2025) / Lopresti et al. (2026)', src:'Nat Sci Sleep / 系統的レビュー',
     finding:'ビスグリシン酸Mg 250mgを4週間で不眠スコアが小さく改善（効果量0.20）。12試験の系統的レビューは確実性が低〜非常に低いと結論。', usedIn:['サプリメント（Tier2）'],
@@ -11277,7 +11279,10 @@ const EVIDENCE_DB = [
     finding:'交代勤務者でカフェインは注意力を改善し、エラーを減らした（13試験）。けがを結果とした試験はなかった。', usedIn:['サプリメント（Tier3）'],
     caveat:'試験のバイアスリスクは高い。' },
   { d:'supplement', topic:'クレアチンの用量と安全性', ref:'Kreider et al. (2017) ISSN', src:'JISSN',
-    finding:'3〜5g/日の継続で筋内の貯蔵量が高まる。健康な人での長期摂取は安全。形態はモノハイドレートが基準。', usedIn:['サプリメント（Tier1）'] },
+    finding:'3〜5g/日の継続で筋内の貯蔵量が高まる。健康な人での長期摂取は安全。形態はモノハイドレートが基準。', usedIn:['サプリメント（Tier1）','年代別サプリ最適化'] },
+  { d:'supplement', topic:'中高年のクレアチンと筋トレ', ref:'Chilibeck et al. (2017)', src:'Open Access J Sports Med（22試験・721人）',
+    finding:'筋トレ中の中高年（各試験の平均57〜70歳）では、クレアチンを飲んだ群のほうが除脂肪量が平均1.37kg多く増え、胸と脚で押す力も伸びた。', usedIn:['年代別サプリ最適化'],
+    caveat:'筋トレと合わせた場合の結果で、飲むだけの効果ではない。力の上乗せは小さめ（効果量0.24〜0.35）。' },
   { d:'supplement', topic:'クレアチンと認知機能', ref:'Xu et al. (2024) / EFSA (2024)', src:'Front Nutr（16件のRCT・492名）',
     finding:'記憶・注意・処理速度の一部で改善がみられたが、全体的な認知機能や実行機能は改善しなかった。', usedIn:['サプリメント（Tier1）'],
     caveat:'研究段階。頭部外傷（TBI）への効果はヒトでは確立していない（小児の小規模研究のみ）ため「確認済み」の記載を削除。' },
@@ -11287,9 +11292,9 @@ const EVIDENCE_DB = [
   { d:'supplement', topic:'ベータアラニン', ref:'Trexler et al. (2015) ISSN / Saunders et al. (2017)', src:'JISSN / BJSM（40研究・1,461人）',
     finding:'4〜6g/日を2〜4週以上続けると、1〜4分程度の高強度運動を続ける力が小さく改善する。全体の効果量は0.18（95%信頼区間0.08〜0.28）。', usedIn:['サプリメント（Tier3）'],
     caveat:'タイムや出力といった成績そのものの改善は有意ではなかった（効果量0.11）。ピリピリする感覚は、1回1.6gずつに分けると軽くなる。' },
-  { d:'supplement', topic:'タンパク質の1日量', ref:'Morton et al. (2018) / Jäger et al. (2017) ISSN', src:'BJSM / JISSN',
+  { d:'supplement', topic:'タンパク質の1日量', ref:'Morton et al. (2018) / Jäger et al. (2017) ISSN / Nunes et al. (2022)', src:'BJSM / JISSN / J Cachexia Sarcopenia Muscle',
     finding:'筋トレ中の成人では約1.6g/kg/日で効果が頭打ちになる（95%CI 1.03〜2.20）。ISSNは1.4〜2.0g/kg、1回20〜40gを示す。', usedIn:['サプリメント（Tier2）','年代別サプリ最適化','栄養管理'],
-    caveat:'年齢で1日の総量を増やす根拠は確認できなかった。高齢者は1食あたりの量（0.4g/kg）を重視する。' },
+    caveat:'年齢で1日の総量を増やす根拠は確認できなかった。65歳以上では1.2〜1.59g/kg/日で除脂肪量が増えていた（Nunes 2022、74試験）。高齢者は1食あたりの量（0.4g/kg）を重視する。' },
   { d:'supplement', topic:'コラーゲンと腱', ref:'Shaw et al. (2017)', src:'AJCN',
     finding:'ゼラチン15gとビタミンCを運動前に摂ると、血中のコラーゲン合成の指標が上がった（小規模研究）。', usedIn:['サプリメント（Tier3）'],
     caveat:'ヒトの腱が強くなる・けがを防ぐ効果は確立していない。' },
