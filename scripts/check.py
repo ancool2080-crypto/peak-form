@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """index.html の静的検査。過去に本番へ流出した破損を型として登録している。"""
-import re, sys, io
+import re, sys, io, os
 
 h = io.open('index.html', encoding='utf-8').read()
 js = '\n'.join(re.findall(r'<script>(.*?)</script>', h, re.DOTALL))
@@ -49,6 +49,24 @@ check(not re.findall(r'onclick="[^"]*"[a-zA-Z]', h), 'onclick のクォート破
 all_ids = re.findall(r'\bid="([^"]+)"', h)
 dup_ids = {i for i in all_ids if all_ids.count(i) > 1 and '${' not in i}  # 動的idは除外
 check(not dup_ids, 'id の重複', ', '.join(sorted(dup_ids)))
+
+# 9. 起動が外部サイト待ちで止まらないか（cdnjs につながらず読み込みが止まった）
+ext = re.findall(r'<script[^>]+src="(https?://[^"]+)"', h)
+check(not ext, '外部サイトの script', ', '.join(ext))
+blocking = [t for t in re.findall(r'<link[^>]*>', h)
+            if 'stylesheet' in t and 'http' in t and 'media="print"' not in t]
+check(not blocking, '起動を止める外部スタイルシート', ', '.join(blocking))
+
+# 10. 同梱ファイルが実在し、オフライン用の一覧にも入っているか
+sw = io.open('sw.js', encoding='utf-8').read()
+local = re.findall(r'<script[^>]+src="(?!https?:)([^"]+)"', h)
+missing = [p for p in local if not os.path.isfile(p) or "'./%s'" % p not in sw]
+missing += [p for p in re.findall(r"'\./([^']+)'", sw) if not os.path.isfile(p)]
+check(not missing, '同梱ファイル', ', '.join(missing))
+
+# 11. 表示文字がなく押せない参照リンク（絵文字を外したときに文字ごと消えた）
+empty = re.findall(r'<span onclick="(openEvidence\([^"]*\))"[^>]*>\s*</span>', h)
+check(not empty, '文字のない参照リンク', ', '.join(empty))
 
 print()
 if fail:

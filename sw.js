@@ -1,11 +1,11 @@
 // PEAK FORM Service Worker
 // キャッシュ名にタイムスタンプを埋め込み → デプロイのたびに自動更新
-const CACHE = 'peak-form-20261226b';
+const CACHE = 'peak-form-20261227';
 
 const ASSETS = [
   './',
   './index.html',
-  'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js',
+  './lib/chart.umd-4.4.1.js',
   'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Bebas+Neue&display=swap'
 ];
 
@@ -71,7 +71,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // その他（Chart.js・フォント等）はキャッシュ優先
+  // その他（同梱のChart.js・フォント等）はキャッシュ優先
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;

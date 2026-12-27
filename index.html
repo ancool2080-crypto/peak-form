@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PEAK FORM</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -1742,7 +1742,7 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div id="anc-vo2max" class="card-header-bar green"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div class="h3">VO2max 推定値</div>
-      <span style="font-size:10px;color:var(--text3)">NFPA 1582 / Uth (2004) <span onclick="openEvidence('VO2max')" style="color:var(--accent2);cursor:pointer"></span></span>
+      <span style="font-size:10px;color:var(--text3)">NFPA 1582 / Uth (2004) <span onclick="openEvidence('VO2max')" style="color:var(--accent2);cursor:pointer">詳細</span></span>
     </div>
     <div id="a-vo2max"><div class="muted">計算中...</div></div>
   </div>
@@ -1824,7 +1824,7 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div id="anc-duty" class="card-header-bar" style="background:#4a9eff"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div class="h3">当番日 栄養プロトコル</div>
-      <span style="font-size:10px;color:var(--text3)">Ruby (2023) / Nielsen & Lukaski (2006) <span onclick="openEvidence('消防士')" style="color:var(--accent2);cursor:pointer"></span></span>
+      <span style="font-size:10px;color:var(--text3)">Ruby (2023) / Nielsen & Lukaski (2006) <span onclick="openEvidence('当番日')" style="color:var(--accent2);cursor:pointer">詳細</span></span>
     </div>
     <div id="duty-day-protocol"><div class="muted">計算中...</div></div>
   </div>
@@ -2319,7 +2319,7 @@ input[type=range]:focus{border:none;box-shadow:none}
       </div>
     </div>
     <div style="font-size:10px;color:var(--text3);margin-top:8px;text-align:center">
-      根拠: Schoenfeld (2016) + Singer (2024)。種目タイプで自動判定 <span onclick="openEvidence('休憩')" style="color:var(--accent2);cursor:pointer"></span>
+      根拠: Schoenfeld (2016) + Singer (2024)。種目タイプで自動判定 <span onclick="openEvidence('休憩')" style="color:var(--accent2);cursor:pointer">詳細</span>
     </div>
   </div>
 
@@ -2392,7 +2392,7 @@ input[type=range]:focus{border:none;box-shadow:none}
     <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.7">
       <div>持久力向上 → 安静時心拍は下がる</div>
       <div>通常より5〜10bpm以上高い状態が続く → オーバートレーニングの前兆</div>
-      <div style="margin-top:2px">Uth et al. (2004) / NFPA 1582 推奨 VO2max 42以上 <span onclick="openEvidence('VO2max')" style="color:var(--accent2);cursor:pointer"></span></div>
+      <div style="margin-top:2px">Uth et al. (2004) / NFPA 1582 推奨 VO2max 42以上 <span onclick="openEvidence('VO2max')" style="color:var(--accent2);cursor:pointer">詳細</span></div>
     </div>
   </div>
 
@@ -2442,7 +2442,7 @@ input[type=range]:focus{border:none;box-shadow:none}
 
 
   <!-- Chart.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="lib/chart.umd-4.4.1.js"></script>
 <script>
 
 // ===== db.js =====
@@ -3785,7 +3785,7 @@ const SUPPS={
   // 用量は「欠乏を防ぐ量」を既定値にし、公的上限の手前にとどめる。
   // 根拠: SGIRサプリメント完全ガイド2（2026）と、その主張を一次文献で検証した結果（2026-12）
   tier1:[
-    {id:'creatine',
+    {id:'creatine', ev:'クレアチン',
      name:'クレアチンモノハイドレート',
      dose:'3〜5g/日（休養日も毎日。ローディングは任意）',
      timing:'いつでも（毎日続けることが最も大事）',
@@ -3794,7 +3794,7 @@ const SUPPS={
      caution:'腎疾患がある人は医師に相談。水分で体重が1〜2kg増えることがある。',
      firefighter:'重量物搬送や救助など、瞬発的な高強度作業に直結する。睡眠不足のときの認知機能への効果は研究段階。頭部外傷（TBI）への効果は、ヒトでは確立していない（小児の小規模な非盲検研究のみ）。形態はモノハイドレートが基準で、HClなどが優れるという根拠はない。',
      foodAlt:'赤身肉1kgに約5g含有→毎日1kg摂取は非現実的。サプリが唯一の実用的手段。'},
-    {id:'vitd3',
+    {id:'vitd3', ev:'ビタミンD',
      name:'ビタミンD3',
      dose:'任意で1,000〜2,000IU（25〜50µg）/日。食事・マルチを含め合計4,000IU以内',
      timing:'脂質を含む食事と一緒',
@@ -3803,7 +3803,7 @@ const SUPPS={
      caution:'4,000IU（100µg）は日米欧で共通の耐容上限量。K2を足すかは任意。ワルファリンを服用中の人は使わない（MK-7は1日10µgでも効き目に影響した報告がある）。納豆・青汁・クロレラも避ける。',
      firefighter:'屋内・夜勤中心の生活では不足しうる（交代勤務者では血中20ng/mL未満が約8割という系統的レビューがある：Sowah 2017）。消防職員を対象にした大規模なデータはない。Endocrine Society 2024 は、健康な成人にルーチンの血液検査や目標値の設定を勧めていない。日本の目安量は9.0µg（360IU）で、日照があることを前提にした値。',
      foodAlt:'サケ・サンマ・イワシなどの魚と、きのこ類。夏は短時間の屋外活動でも皮膚で作られる。'},
-    {id:'omega3',
+    {id:'omega3', ev:'オメガ3',
      name:'オメガ3（EPA + DHA）',
      dose:'魚を週2回以上。サプリはEPA+DHAで250〜1,000mg/日',
      timing:'食事と一緒',
@@ -3812,7 +3812,7 @@ const SUPPS={
      caution:'1g/日を超える量の試験で心房細動が増えた（主に中高年の高リスク者。1g超でHR約1.49）。35試験をまとめ直した2026年の研究では、増加がはっきりしたのは高リスクの人が1,500mgを超えて飲んだ場合だけだった。1,000mg/日を超える量は医師と相談。動悸や脈の乱れがあれば中止して受診。抗凝固薬・抗血小板薬の服用中、手術前の人は医師に相談。「魚油1,000mg」は「EPA+DHA 1,000mg」ではないので成分表で確認する。',
      firefighter:'消防士は心血管イベントのリスクが高い職種。量が多いほど良いわけではないので、心房細動のリスクを避けて1g/日以内にとどめる。',
      foodAlt:'サバ・イワシ・サンマなどの青魚を週2〜3回食べていれば、サプリは不要なことが多い。'},
-    {id:'electrolyte',
+    {id:'electrolyte', ev:'電解質',
      name:'電解質（Na/K/Mg 複合）',
      dose:'Na 500〜1,000mg / K 200〜400mg / Mg 100mg（大量発汗時に追加）',
      timing:'活動前・活動中・活動後（発汗量に応じて）',
@@ -3823,7 +3823,7 @@ const SUPPS={
      foodAlt:'経口補水液・味噌汁・梅干し・塩タブレットで代替可能。ただし大量発汗時は専用電解質が確実。'},
   ],
   tier2:[
-    {id:'magnesium',
+    {id:'magnesium', ev:'マグネシウム',
      name:'マグネシウム',
      dose:'元素量で100〜250mg/日から（サプリ分の上限350mg/日）',
      timing:'食事と一緒、または夕食後〜就寝前',
@@ -3832,7 +3832,7 @@ const SUPPS={
      caution:'主な副作用は下痢。初めて飲むときは非番日に少量で試す。便秘薬（酸化マグネシウム）を飲んでいる場合は合算する。腎機能が低下している人は医師に相談。',
      firefighter:'激しい運動を続ける人は必要量が10〜20%増える可能性がある（運動選手の総説：Nielsen & Lukaski 2006）。酸化マグネシウムは吸収率が低く（約4%）、クエン酸塩やグリシン酸塩などの有機型の方が吸収されやすいとする小規模な研究がある（何倍かは確立していない）。',
      foodAlt:'カボチャの種28g≈Mg150mg / アーモンド28g≈Mg80mg。食事から200〜300mgまで補給可能。'},
-    {id:'whey',
+    {id:'whey', ev:'タンパク質の1日量',
      name:'ホエイプロテイン',
      dose:'食事で不足する分だけ。1回20〜40g（体重1kgあたり約0.25〜0.4g）',
      timing:'食事や運動の後など、1日のタンパク質量を満たしやすいとき',
@@ -3841,7 +3841,7 @@ const SUPPS={
      caution:'乳アレルギーの人は避ける。腎機能が低下している人は医師に相談。',
      firefighter:'1日の目安は体重1kgあたり約1.6g（1.4〜2.0g）。それを超えると上乗せの効果は小さい。当務中など食事が不規則な日に使いやすい。BCAAだけのサプリは勧めない。',
      foodAlt:'鶏むね肉100g≈23g / 卵1個≈6g / 牛乳200ml≈7g。'},
-    {id:'citrulline',
+    {id:'citrulline', ev:'シトルリン',
      name:'L-シトルリン',
      dose:'シトルリンマレート約8g（またはL-シトルリン単体）',
      timing:'運動の約60分前',
@@ -3850,7 +3850,7 @@ const SUPPS={
      caution:'血圧の薬を飲んでいる人は医師に相談。リンゴ酸との比率の表示が不正確な製品がある。',
      firefighter:'優先度は低い。研究の結果は一致しておらず、量が多いほど効くわけでもない。',
      foodAlt:'スイカ2kgで約6g→食事での補給は現実的でない。'},
-    {id:'probiotic',
+    {id:'probiotic', ev:'プロバイオティクス',
      name:'プロバイオティクス',
      dose:'製品表示に従う（菌株名とCFUが明記された製品を選ぶ）',
      timing:'製品表示に従う',
@@ -3861,7 +3861,7 @@ const SUPPS={
      foodAlt:'納豆・ぬか漬け・ヨーグルト・キムチを毎日摂取すればサプリは補助的でOK。'},
   ],
   tier3:[
-    {id:'vitaminc',
+    {id:'vitaminc', ev:'ビタミンC',
      name:'ビタミンC',
      dose:'食事とサプリの合計で100〜250mg/日（サプリは不足する日に100〜200mg）',
      timing:'食事と一緒',
@@ -3870,7 +3870,7 @@ const SUPPS={
      caution:'トレーニング前後の高用量と、1g/日以上の常用は避ける（筋トレや持久系トレーニングの適応を鈍らせた研究がある）。腎結石の既往がある人は高用量を避ける。',
      firefighter:'大規模災害派遣や寒冷地での訓練など、短期間に極度の身体負荷がかかる時期に限り、一時的な増量を検討できる（激しい身体負荷のある集団で風邪が約半減：Hemilä 2013）。普段の当務にそのまま当てはめる根拠は弱い。',
      foodAlt:'赤パプリカ100g≈VC170mg / ブロッコリー100g≈VC120mg。食事から100mg以上は十分に補給できる。'},
-    {id:'collagen',
+    {id:'collagen', ev:'コラーゲン',
      name:'コラーゲンペプチド + ビタミンC',
      dose:'コラーゲン10〜15g + ビタミンC約50mg',
      timing:'練習の30〜60分前（厳守は不要）',
@@ -3879,7 +3879,7 @@ const SUPPS={
      caution:'ヒトの腱が強くなる・けがを防ぐといった効果は、まだ確立していない。タンパク質の総量が足りていることが前提。',
      firefighter:'血中のコラーゲン合成の指標は増えたが、腱そのものへの効果は小規模な研究にとどまる。重装備・急な動作の多い職種なので、試すなら低リスクな選択肢。',
      foodAlt:'骨スープ（ボーンブロス）を毎日1杯の習慣でコラーゲン・グリシンを自然補給。'},
-    {id:'caffeine',
+    {id:'caffeine', ev:'カフェイン',
      name:'カフェイン',
      dose:'トレーニング前は3mg/kg以下（目安200mg）。1回200mg・1日400mgまで',
      timing:'コーヒー1杯（約100mg）は就寝8時間前まで。200mg以上は就寝12〜13時間前まで',
@@ -3888,7 +3888,7 @@ const SUPPS={
      caution:'半減期は平均約5時間（個人差1.5〜9.5時間）。眠れていると感じても睡眠は浅くなる（本人は気づきにくい）。プレワークアウトやエナジードリンクの分も合算する。',
      firefighter:'当務中は0時以降は原則とらない（夜間出動のときだけ100mg以下）。当務中も1日600mgは超えない。当務明けは回復の睡眠を守るために避ける。ただし帰りの運転で眠いときは、短い仮眠かカフェインで安全を優先する。',
      foodAlt:'コーヒー1杯≈80〜100mg、緑茶1杯≈30mg。'},
-    {id:'betaalanine',
+    {id:'betaalanine', ev:'ベータアラニン',
      name:'ベータアラニン',
      dose:'4〜6g/日を1回1.6g以下に分けて、2〜4週以上毎日',
      timing:'いつでも（運動の直前に飲む必要はない）',
@@ -3897,7 +3897,7 @@ const SUPPS={
      caution:'皮膚のピリピリ感（無害）が出やすい。分けて飲むと軽くなる。1回飲んだだけの効果はない。',
      firefighter:'装備を着けた短時間の高強度作業とは理屈の上で相性が良いが、効果は小さく部分的。',
      foodAlt:'肉や魚に含まれるが、有効量はサプリでないと現実的でない。'},
-    {id:'sleepaid',
+    {id:'sleepaid', ev:'テアニン',
      name:'睡眠サポート（グリシン／テアニン／カモミール）',
      dose:'グリシン3g・L-テアニン200mg・カモミールティー1杯のいずれか',
      timing:'就寝30〜60分前',
@@ -4276,7 +4276,7 @@ function renderSupplementPage(){
                 <div style="color:var(--accent3)">消防士特記：${s.firefighter}</div>
                 <div style="color:var(--accent4)">食事での代替：${s.foodAlt}</div>
                 <div style="color:var(--text3);font-size:10px">根拠：${s.evidence}
-                  <span onclick="openEvidence('${(s.name||'').replace(/'/g,'')}')" style="color:var(--accent2);cursor:pointer"></span>
+                  <span onclick="openEvidence('${s.ev}')" style="color:var(--accent2);cursor:pointer">詳細</span>
                 </div>
               </div>
             </details>
@@ -5423,7 +5423,7 @@ function renderCVDRisk() {
     <div style="font-size:11px">
       ${r.checkItems.map(item=>`<div style="padding:4px 0;color:var(--text3)">${item}</div>`).join('')}
     </div>
-    <div style="font-size:9px;color:var(--text3);margin-top:8px">Smith (2019) / AHA Guidelines / Barger et al. (2015) JCSM / ACSM 2022 <span onclick="openEvidence('心血管')" style="color:var(--accent2);cursor:pointer"></span><br>※医療診断ではありません。心配な症状は医師に相談してください。</div>
+    <div style="font-size:9px;color:var(--text3);margin-top:8px">Smith (2019) / AHA Guidelines / Barger et al. (2015) JCSM / ACSM 2022 <span onclick="openEvidence('心血管')" style="color:var(--accent2);cursor:pointer">詳細</span><br>※医療診断ではありません。心配な症状は医師に相談してください。</div>
   `;
 }
 
@@ -5780,7 +5780,7 @@ function renderJointExerciseFlags() {
           </div>`;
         }).join('')}
         <div style="font-size:9px;color:var(--text3);margin-top:4px;line-height:1.6">
-          Escamilla (2001) / Kolber et al. (2010) / Hartmann et al. (2013) / Gabbett (2016) BJSM <span onclick="openEvidence('傷害予防')" style="color:var(--accent2);cursor:pointer"></span><br>
+          Escamilla (2001) / Kolber et al. (2010) / Hartmann et al. (2013) / Gabbett (2016) BJSM <span onclick="openEvidence('傷害予防')" style="color:var(--accent2);cursor:pointer">詳細</span><br>
           ※医療診断ではありません。痛みが2週間以上続く・夜間痛がある場合は整形外科を受診してください。
         </div>
       </div>`;
@@ -6980,7 +6980,7 @@ function addExRow(nameVal, setsData){
     <div style="display:flex;gap:6px;margin-top:6px">
       <button class="btn btn-sm" style="flex:1;font-size:12px" onclick="addSetRow('${eid}')">+ 作業セット</button>
       <button class="btn btn-sm" style="font-size:12px;background:rgba(90,90,120,0.2);border-color:var(--border2)" onclick="addSetRow('${eid}','','',true)">W ウォームアップ</button>
-      <button class="btn btn-sm" style="font-size:12px;color:var(--accent2);border-color:rgba(74,158,255,0.3)" onclick="startRestTimer('${eid}')">⏱ 休憩</button>
+      <button class="btn btn-sm" style="font-size:12px;color:var(--accent2);border-color:rgba(74,158,255,0.3)" onclick="startRestTimer('${eid}')">休憩</button>
     </div>
   `;
 
@@ -11253,6 +11253,9 @@ const EVIDENCE_DB = [
   { d:'supplement', topic:'マグネシウムと睡眠', ref:'Schuster et al. (2025) / Lopresti et al. (2026)', src:'Nat Sci Sleep / 系統的レビュー',
     finding:'ビスグリシン酸Mg 250mgを4週間で不眠スコアが小さく改善（効果量0.20）。12試験の系統的レビューは確実性が低〜非常に低いと結論。', usedIn:['サプリメント（Tier2）'],
     caveat:'不眠の治療としては支持されていない。' },
+  { d:'supplement', topic:'グリシン・テアニン・カモミールと睡眠', ref:'Yamadera et al. (2007) / Bannai et al. (2012) / Bulman et al. (2025) / Hieu et al. (2019)', src:'Sleep Biol Rhythms / Front Neurol / Sleep Med Rev / Phytother Res',
+    finding:'テアニンは19件の研究をまとめた解析で、本人が感じる睡眠の質が小〜中程度改善した（効果量0.43）。グリシン3gは、睡眠を25%削った健康な人で翌日の疲労感を減らした。', usedIn:['サプリメント（Tier3）'],
+    caveat:'いずれも本人の感じ方の改善が中心で、不眠症の治療ではない。テアニン単独の試験は少なく、グリシンの研究は小規模で企業が関与している。当務明けの日中の睡眠で試した研究は見つからなかった。' },
   { d:'supplement', topic:'運動とマグネシウム需要', ref:'Nielsen & Lukaski (2006)', src:'Magnes Res（総説）',
     finding:'激しい運動を行う人は、マグネシウムの必要量が10〜20%増える可能性がある。', usedIn:['サプリメント（Tier2）','当番日栄養プロトコル'],
     caveat:'消防士のデータではない。以前の出典「Volpe (2013)」は確認できなかったため差し替え。' },
